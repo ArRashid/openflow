@@ -30,5 +30,6 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":ime"))
     implementation(project(":bubble"))
+    implementation(libs.kotlinxCoroutinesAndroid)
 }
 

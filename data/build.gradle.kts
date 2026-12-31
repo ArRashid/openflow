@@ -12,9 +12,10 @@ android {
 
 dependencies {
     api(project(":dictation"))
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
+    implementation(libs.kotlinxCoroutinesCore)
     
     testImplementation(libs.junitJupiter)
+    testImplementation(libs.kotlinxCoroutinesCore)
     testRuntimeOnly(libs.junitPlatformLauncher)
     testImplementation(libs.kotlinTest)
 }

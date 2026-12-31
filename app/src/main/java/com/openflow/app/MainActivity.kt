@@ -11,14 +11,20 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.openflow.data.ModelManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.File
 
 /**
  * Phase 0.1 scaffold placeholder: app name, an honest model-pack status block read from
  * disk (catalog revision, installed packs with sizes), and working actions (refresh,
- * dictation harness). Step 1.4 onboarding replaces this screen. Kept dependency-free and
- * synchronous — :app has no coroutines.
+ * dictation harness, real pack downloads). Step 1.4 onboarding replaces this screen.
+ * Coroutines are used only to keep the download UI responsive; parsing stays synchronous.
  */
 class MainActivity : Activity() {
 
@@ -30,6 +36,14 @@ class MainActivity : Activity() {
     }
 
     private lateinit var statusText: TextView
+    private lateinit var downloadButton: Button
+    private val modelManager = ModelManager()
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onDestroy() {
+        appScope.cancel()
+        super.onDestroy()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +68,9 @@ class MainActivity : Activity() {
 
         root.addView(actionButton("Refresh") { statusText.text = buildStatus() })
         root.addView(actionButton("Dictation test") { launchDictationTest() })
+
+        downloadButton = actionButton("Download packs") { startPackDownloads() }
+        root.addView(downloadButton)
 
         setContentView(ScrollView(this).apply { addView(root) })
 
@@ -134,6 +151,80 @@ class MainActivity : Activity() {
         }
 
         return sb.toString()
+    }
+
+    /**
+     * Downloads every catalog pack that is not installed yet, one after another, showing
+     * per-file progress. Disables the button for the duration; never crashes the screen —
+     * failures surface as a toast plus the honest status block.
+     */
+    private fun startPackDownloads() {
+        if (!downloadButton.isEnabled) return
+        downloadButton.isEnabled = false
+        statusText.text = "Checking catalog…"
+
+        val catalogText = loadCatalogText()
+        if (catalogText == null) {
+            Toast.makeText(this, "Catalog unavailable", Toast.LENGTH_SHORT).show()
+            finishDownloadAttempt()
+            return
+        }
+
+        appScope.launch {
+            val catalogResult = modelManager.parseCatalog(catalogText)
+            if (catalogResult.isFailure) {
+                Toast.makeText(this@MainActivity, "Catalog unreadable: ${catalogResult.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                finishDownloadAttempt()
+                return@launch
+            }
+            val catalog = catalogResult.getOrThrow()
+
+            val missing = catalog.packs.filter { findInstalled(it.id, listOf(".tzf", ".tzf.gz")) == null }
+            if (missing.isEmpty()) {
+                Toast.makeText(this@MainActivity, "All packs already installed", Toast.LENGTH_SHORT).show()
+                statusText.text = buildStatus()
+                finishDownloadAttempt()
+                return@launch
+            }
+
+            val targetDir = File(filesDir, PROD_MODELS_REL)
+            var lastFailure: String? = null
+            for (pack in missing) {
+                if (isFinishing || isDestroyed) return@launch
+                statusText.text = "Downloading ${pack.id}…"
+                var lastReported = -1L
+                val result = modelManager.downloadPack(
+                    pack,
+                    targetDir,
+                    onProgress = { label, done, total ->
+                        val progressMb = done / (256 * 1024)
+                        if (progressMb != lastReported) {
+                            lastReported = progressMb
+                            statusText.post {
+                                if (!isFinishing && !isDestroyed) {
+                                    statusText.text = "Downloading ${pack.id} — $label ${formatSize(done)} / ${formatSize(total)}"
+                                }
+                            }
+                        }
+                    }
+                )
+                when (result) {
+                    is ModelManager.DownloadResult.Success -> Unit
+                    is ModelManager.DownloadResult.Failed -> lastFailure = result.reason
+                }
+            }
+
+            statusText.text = buildStatus()
+            if (lastFailure != null) {
+                Toast.makeText(this@MainActivity, "Download failed: $lastFailure", Toast.LENGTH_LONG).show()
+            }
+            finishDownloadAttempt()
+        }
+    }
+
+    /** Re-enables the Download packs button; called on every exit path of [startPackDownloads]. */
+    private fun finishDownloadAttempt() {
+        if (!isFinishing && !isDestroyed) downloadButton.isEnabled = true
     }
 
     private fun firstExisting(vararg files: File): File? = files.firstOrNull { it.isFile }
