@@ -3,22 +3,122 @@ package com.openflow.app
 import android.app.Activity
 import android.os.Bundle
 import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
+import java.io.File
 
 /**
- * Phase 0.1 scaffold: shows the app name and nothing else. Phase 1 will host
- * the onboarding flow here. Kept deliberately minimal and dependency-free.
+ * Phase 0.1 scaffold placeholder: app name plus an honest model-pack status block
+ * read from disk (catalog revision, installed packs with sizes). Step 1.4 onboarding
+ * replaces this screen. Kept dependency-free and synchronous — :app has no coroutines.
  */
 class MainActivity : Activity() {
+
+    companion object {
+        /** Debug-push location used by the emulator harnesses. */
+        private val DEBUG_MODELS_DIR = File("/data/local/tmp/openflow")
+        /** Production candidate location inside app-private storage. */
+        private const val PROD_MODELS_REL = "models"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val title = TextView(this).apply {
-            gravity = Gravity.CENTER
-            textSize = 24f
-            isSingleLine = true
-            text = getString(R.string.app_name)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 64, 48, 48)
         }
-        setContentView(title)
+
+        root.addView(TextView(this).apply {
+            text = getString(R.string.app_name)
+            textSize = 28f
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 40)
+        })
+
+        val statusText = TextView(this).apply {
+            textSize = 15f
+        }
+        root.addView(statusText)
+
+        setContentView(ScrollView(this).apply { addView(root) })
+
+        statusText.text = buildStatus()
     }
+
+    /** Reads catalog + installed files; never throws — reports what it sees. */
+    private fun buildStatus(): String {
+        val sb = StringBuilder("Model packs (Step 1.2)\n\n")
+
+        val catalogFile = firstExisting(
+            File(DEBUG_MODELS_DIR, "catalog.json"),
+            File(filesDir, "$PROD_MODELS_REL/catalog.json"),
+        )
+
+        if (catalogFile == null) {
+            return sb.toString() + "Catalog not found.\nExpected at:\n" +
+                DEBUG_MODELS_DIR.path + "/catalog.json\nor " + filesDir.path + "/" + PROD_MODELS_REL + "/catalog.json"
+        }
+
+        val json = try {
+            JSONObject(catalogFile.readText())
+        } catch (e: Exception) {
+            return sb.toString() + "Catalog unreadable: ${e.javaClass.simpleName}"
+        }
+
+        sb.append("Catalog: found\n")
+        val revision = json.optString("revision", "")
+        if (revision.isNotEmpty()) sb.append("revision ").append(revision.take(8)).append("…\n")
+        sb.append('\n')
+
+        val packs = try {
+            json.getJSONArray("packs")
+        } catch (e: Exception) {
+            return sb.toString()
+        }
+
+        for (i in 0 until packs.length()) {
+            val pack = try {
+                packs.getJSONObject(i)
+            } catch (e: Exception) {
+                continue
+            }
+            val id = pack.optString("id", "?")
+            val langs = try {
+                val arr = pack.getJSONArray("languages")
+                (0 until arr.length()).joinToString(" ") { arr.getString(it) }
+            } catch (e: Exception) { "?" }
+
+            val asrFile = findInstalled(id, exts = listOf(".tzf", ".tzf.gz"))
+            sb.append("• ").append(id).append(" [").append(langs).append("]\n")
+            if (asrFile != null) {
+                sb.append("    installed: ").append(formatSize(asrFile.length())).append('\n')
+            } else {
+                val expected = try { pack.getJSONObject("asr").getLong("sizeBytes") } catch (e: Exception) { 0L }
+                sb.append("    not installed")
+                    .append(if (expected > 0) " (" + formatSize(expected) + " gz)" else "")
+                    .append('\n')
+            }
+        }
+
+        return sb.toString()
+    }
+
+    private fun firstExisting(vararg files: File): File? = files.firstOrNull { it.isFile }
+
+    /** Locates the uncompressed (harness) or gzipped (production candidate) ASR file for a pack. */
+    private fun findInstalled(packId: String, exts: List<String>): File? {
+        val candidates = mutableListOf<File>()
+        for (ext in exts) {
+            candidates += File(DEBUG_MODELS_DIR, packId + ext)
+            candidates += File(filesDir, "$PROD_MODELS_REL/$packId$ext")
+        }
+        return firstExisting(*candidates.toTypedArray())
+    }
+
+    private fun formatSize(bytes: Long): String =
+        if (bytes >= 1_000_000) String.format("%.1f MB", bytes / 1_000_000.0)
+        else String.format("%.1f kB", bytes / 1_000.0)
 }
