@@ -52,18 +52,14 @@ class MainActivity : Activity() {
     private fun buildStatus(): String {
         val sb = StringBuilder("Model packs (Step 1.2)\n\n")
 
-        val catalogFile = firstExisting(
-            File(DEBUG_MODELS_DIR, "catalog.json"),
-            File(filesDir, "$PROD_MODELS_REL/catalog.json"),
-        )
-
-        if (catalogFile == null) {
-            return sb.toString() + "Catalog not found.\nExpected at:\n" +
+        val catalogSource = loadCatalogText()
+        if (catalogSource == null) {
+            return sb.toString() + "Catalog not found.\nExpected in app assets or at:\n" +
                 DEBUG_MODELS_DIR.path + "/catalog.json\nor " + filesDir.path + "/" + PROD_MODELS_REL + "/catalog.json"
         }
 
         val json = try {
-            JSONObject(catalogFile.readText())
+            JSONObject(catalogSource)
         } catch (e: Exception) {
             return sb.toString() + "Catalog unreadable: ${e.javaClass.simpleName}"
         }
@@ -107,6 +103,20 @@ class MainActivity : Activity() {
     }
 
     private fun firstExisting(vararg files: File): File? = files.firstOrNull { it.isFile }
+
+    /** Disk catalog first (harness push or production install), then the copy bundled in the APK. */
+    private fun loadCatalogText(): String? {
+        val onDisk = firstExisting(
+            File(DEBUG_MODELS_DIR, "catalog.json"),
+            File(filesDir, "$PROD_MODELS_REL/catalog.json"),
+        )
+        if (onDisk != null) {
+            runCatching { onDisk.readText() }.getOrNull()?.let { return it }
+        }
+        return runCatching {
+            assets.open("catalog.json").bufferedReader().use { it.readText() }
+        }.getOrNull()
+    }
 
     /** Locates the uncompressed (harness) or gzipped (production candidate) ASR file for a pack. */
     private fun findInstalled(packId: String, exts: List<String>): File? {
