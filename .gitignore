@@ -35,3 +35,6 @@ models/*.bin.gz
 
 # Heap dumps from local test/lint runs
 *.hprof
+
+# Stray tee'd build logs from local runs
+build_output.txt
