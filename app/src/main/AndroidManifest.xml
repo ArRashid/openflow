@@ -16,5 +16,10 @@
             </intent-filter>
         </activity>
 
+        <!-- Debug-only activities -->
+        <activity
+            android:name=".DictationCheckActivity"
+            android:exported="true" />
+
     </application>
 </manifest>
