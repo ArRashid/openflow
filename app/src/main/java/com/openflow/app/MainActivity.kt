@@ -1,18 +1,24 @@
 package com.openflow.app
 
 import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONObject
 import java.io.File
 
 /**
- * Phase 0.1 scaffold placeholder: app name plus an honest model-pack status block
- * read from disk (catalog revision, installed packs with sizes). Step 1.4 onboarding
- * replaces this screen. Kept dependency-free and synchronous — :app has no coroutines.
+ * Phase 0.1 scaffold placeholder: app name, an honest model-pack status block read from
+ * disk (catalog revision, installed packs with sizes), and working actions (refresh,
+ * dictation harness). Step 1.4 onboarding replaces this screen. Kept dependency-free and
+ * synchronous — :app has no coroutines.
  */
 class MainActivity : Activity() {
 
@@ -22,6 +28,8 @@ class MainActivity : Activity() {
         /** Production candidate location inside app-private storage. */
         private const val PROD_MODELS_REL = "models"
     }
+
+    private lateinit var statusText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,14 +46,40 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, 40)
         })
 
-        val statusText = TextView(this).apply {
+        statusText = TextView(this).apply {
             textSize = 15f
+            setTextIsSelectable(true)
         }
         root.addView(statusText)
+
+        root.addView(actionButton("Refresh") { statusText.text = buildStatus() })
+        root.addView(actionButton("Dictation test") { launchDictationTest() })
 
         setContentView(ScrollView(this).apply { addView(root) })
 
         statusText.text = buildStatus()
+    }
+
+    private fun actionButton(label: String, onClick: () -> Unit): Button = Button(this).apply {
+        text = label
+        isAllCaps = false
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).also { it.topMargin = 24 }
+        setOnClickListener { onClick() }
+    }
+
+    /** Launches the debug dictation harness; release builds get an honest toast instead. */
+    private fun launchDictationTest() {
+        val intent = Intent().setComponent(
+            ComponentName(packageName, "com.openflow.app.DictationCheckActivity")
+        )
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Dictation test is not available in this build", Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Reads catalog + installed files; never throws — reports what it sees. */
