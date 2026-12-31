@@ -41,11 +41,12 @@ All notable changes to OpenFlow are documented here. The format is based on Keep
 ## [0.3] — 2026-12-31 (Phase 0.3 agent layers)
 
 ### Added
+- `models/catalog.json` now pins `hi-mr-ur` (Hindi/Marathi/Urdu) alongside `en-ru-uk`: `hi-mr-ur.tzf.gz`, 31.8 MiB, SHA-256 `e3e9...a94ed` (downloaded at the pinned revision to hash it; payload gitignored).
 - Pure-Kotlin WER normalizer + calculator for the accuracy gate (`asr/src/main/kotlin/com/openflow/asr/Wer.kt`): NFKC fold, Devanagari/Arabic-Indic/extended-Arabic-Indic digit fold to ASCII, ROOT lowercase, tokenisation on any non-letter/non-digit/non-mark boundary (keeps Hindi conjuncts and vowel signs inside tokens), leading-zero strip of digit tokens. `Wer` is a Levenshtein count over token lists — substitutions/deletions/insertions with WER = errors/reference words, uncapped, 0.0 when both sides are empty and 1.0 for an empty reference with words. 17 JUnit tests synthetic-data-only (`WerTest`), 17/17 green; `lint` green.
 - No audio, real transcripts or field contents in tests (P2); the 0.3 gate report contains none of these either.
 
 ### Not done (needs human)
-- `docs/reports/asr-baseline.md`: WER, stop-to-final time and memory on a real phone. Needs 50 consented clips per group with correct transcripts from the people it measures, plus the `hi-mr-ur` pack confirmation (`models/catalog.json` currently pins only `en-ru-uk`). No report is made on this checkout.
+- `docs/reports/asr-baseline.md`: WER, stop-to-final time and memory on a real phone. Needs 50 consented clips per group with correct transcripts from the people it measures, the `hi-mr-ur` pack is pinned and its `.gz` hashed at this revision, but the 50 consented clips with correct transcripts and the real-phone report remain with the human. No report is made on this checkout.
 
 ## [Unreleased]
 
