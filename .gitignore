@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+
+# Android
+local.properties
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python / tooling
+__pycache__/
+*.pyc
+
+# Model payloads — never commit model binaries (only models/catalog.json)
+models/*.tzf.gz
+models/*.onnx.gz
+models/*.tpar.gz
+models/*.bin.gz
+
+# Heap dumps from local test/lint runs
+*.hprof
