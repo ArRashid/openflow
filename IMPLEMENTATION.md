@@ -55,7 +55,7 @@ The agent updates this table at the end of each step. Allowed states: `todo`, `d
 |---|---|---|
 | 0.1 Project | done | Fresh checkout builds: `lint test build` green (Gradle 9.9.4, JDK 17, AGP 9.5.3); debug APK installs and launches on emulator AVD `nf36` (`adb shell am start`, focused activity confirmed, no crash). Module graph per ARCHITECTURE.md; `:dictation` (no project deps, unit-tested) and `:text` (no android.* imports, unit-tested) enforced by tests. `./gradlew :app:assembleDebug` produces the APK. |
 | 0.2 TinyASR on Android | done (agent layers) | Emulator `nf36`, this checkout: parser unit tests 15/15 green; debug driver `TinyAsrCheckActivity` green in logcat (fresh install, real `.tzf` load, session create/push/finish/lang/close/free, corrupt/missing/unknown-language all rejected with typed errors); `.cxx.socheck` deleted; `NOTICE` credited; 16 KB alignment CI step added. **WAV transcript, 50× load/free and known-clip WER: needs human (real phone).** |
-| 0.3 Accuracy gate | todo | |
+| 0.3 Accuracy gate | agent layers | Pure-Kotlin `WerNormalizer` (NFKC fold, Devanagari/Arabic-Indic digit fold, case fold, tokenisation on any non-letter/non-digit/mark boundary, leading-zero strip) + `Wer` (Levenshtein WER over token lists, substitutions/deletions/insertions counted). 17 unit tests green on this checkout (`./gradlew.bat :asr:test` — 32/32 with parser tests); `lint` green. `docs/reports/asr-baseline.md` with real WER/speed/memory: needs the human (50 consented clips per group + a real phone) — no report is written yet. `hi-mr-ur` pack is not yet pinned in `models/catalog.json`. |
 | 1.1 Dictation core | todo | |
 | 1.2 Model manager | todo | |
 | 1.3 Keyboard | todo | |

@@ -38,6 +38,15 @@ All notable changes to OpenFlow are documented here. The format is based on Keep
 ### Not done (needs human)
 - WAV-transcript exit, 50× load/free, and known-clip WER — real phone required. Emulator structural checks are green but do not stand in for the Phase 0 exit.
 
+## [0.3] — 2026-12-31 (Phase 0.3 agent layers)
+
+### Added
+- Pure-Kotlin WER normalizer + calculator for the accuracy gate (`asr/src/main/kotlin/com/openflow/asr/Wer.kt`): NFKC fold, Devanagari/Arabic-Indic/extended-Arabic-Indic digit fold to ASCII, ROOT lowercase, tokenisation on any non-letter/non-digit/non-mark boundary (keeps Hindi conjuncts and vowel signs inside tokens), leading-zero strip of digit tokens. `Wer` is a Levenshtein count over token lists — substitutions/deletions/insertions with WER = errors/reference words, uncapped, 0.0 when both sides are empty and 1.0 for an empty reference with words. 17 JUnit tests synthetic-data-only (`WerTest`), 17/17 green; `lint` green.
+- No audio, real transcripts or field contents in tests (P2); the 0.3 gate report contains none of these either.
+
+### Not done (needs human)
+- `docs/reports/asr-baseline.md`: WER, stop-to-final time and memory on a real phone. Needs 50 consented clips per group with correct transcripts from the people it measures, plus the `hi-mr-ur` pack confirmation (`models/catalog.json` currently pins only `en-ru-uk`). No report is made on this checkout.
+
 ## [Unreleased]
 
 - None.
