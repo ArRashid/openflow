@@ -54,7 +54,7 @@ The agent updates this table at the end of each step. Allowed states: `todo`, `d
 | Step | Status | Evidence (commit, test output, report) |
 |---|---|---|
 | 0.1 Project | done | Fresh checkout builds: `lint test build` green (Gradle 9.9.4, JDK 17, AGP 9.5.3); debug APK installs and launches on emulator AVD `nf36` (`adb shell am start`, focused activity confirmed, no crash). Module graph per ARCHITECTURE.md; `:dictation` (no project deps, unit-tested) and `:text` (no android.* imports, unit-tested) enforced by tests. `./gradlew :app:assembleDebug` produces the APK. |
-| 0.2 TinyASR on Android | todo | |
+| 0.2 TinyASR on Android | done (agent layers) | Emulator `nf36`, this checkout: parser unit tests 15/15 green; debug driver `TinyAsrCheckActivity` green in logcat (fresh install, real `.tzf` load, session create/push/finish/lang/close/free, corrupt/missing/unknown-language all rejected with typed errors); `.cxx.socheck` deleted; `NOTICE` credited; 16 KB alignment CI step added. **WAV transcript, 50× load/free and known-clip WER: needs human (real phone).** |
 | 0.3 Accuracy gate | todo | |
 | 1.1 Dictation core | todo | |
 | 1.2 Model manager | todo | |
@@ -171,12 +171,12 @@ Commands are for PowerShell; use `./gradlew` on macOS or Linux. Replace `<appId>
 |---|---|
 | Goal | Kotlin can load a model and transcribe a WAV file |
 | Depends on | 0.1 |
-| Build | Submodule at the reviewed commit; `cargo-ndk` Gradle task; CMake; JNI shim; `TinyAsrEngine`; JSON event parser |
+| Build | Vendored snapshot at the reviewed commit (RULES N1/N2); `cargo-ndk` Gradle task; CMake; JNI shim; `TinyAsrEngine`; JSON event parser |
 | Reference | TinyASR tables in [ARCHITECTURE.md](ARCHITECTURE.md#tinyasr); rules N1–N11 |
 
 | # | Do this | Expected result |
 |---|---|---|
-| 1 | Add the submodule and check out the reviewed commit | `git submodule status` shows it |
+| 1 | Vendor the TinyASR tree at the reviewed commit | `third_party/tinyasr/VERIFY.md` records the 25 files and hashes to verify |
 | 2 | Build the static library for both ABIs | Two `libtinyasr.a` files |
 | 3 | Expose only `tinyasr_version` through JNI | Kotlin reads `10` |
 | 4 | Download the English pack and VAD from the pinned model revision, then unzip | Two files load without an error |

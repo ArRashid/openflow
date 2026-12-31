@@ -2,7 +2,7 @@
 
 > Open-source, offline-first voice dictation for Android: speak in any app and get clean, punctuated text. An alternative to Wispr Flow, powered by [TinyASR](https://github.com/dkaraush/tinyasr).
 
-> ⚠️ **Status: Phase 0.1 scaffold.** The app builds (lint, tests, build, debug APK) and launches on an emulator. No dictation engine is wired yet — that is Phase 0.2+.
+> ⚠️ **Status: Phase 0.2 — agent layers done, WAV exit needs a phone.** The TinyASR engine is wired end to end: vendored TinyASR tree (Apache-2.0, pinned commit `c2e03f26`), `cargo-ndk` static lib built for both ABIs, CMake, JNI shim, and a Kotlin `TinyAsrEngine` whose parser is unit-tested (15/15). Verified on emulator `nf36`: fresh install → real `.tzf` load → session create → push silence → finish → close → free, plus corrupt/missing/unknown-language rejection — all green in logcat, no transcript text. **No WAV transcript yet**; a real phone must read one WAV file before Phase 0 can stand (see IMPLEMENTATION.md).
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,7 @@ cd OpenFlow
 ./gradlew :app:assembleDebug
 ```
 
-Verified on this checkout: `lint test build` all green, `:app:assembleDebug` produces a debug APK, and the launcher activity opens on an emulator (`adb shell am start`, no crash).
+Verified on this checkout (this machine, Windows + emulator `nf36`): `./gradlew.bat :app:assembleDebug` all green; fresh install + `adb shell am start` of the debug driver `TinyAsrCheckActivity` produces a fully green logcat run (see IMPLEMENTATION.md for the evidence). `gradlew lint test build` is green on this checkout (local evidence; the CI workflow is YAML-validated locally but has never run on a GitHub runner — no remote, no push). The `:app` launcher activity opens without error.
 
 | Tool | Version |
 |---|---|
@@ -79,13 +79,13 @@ Verified on this checkout: `lint test build` all green, `:app:assembleDebug` pro
 | Kotlin | 2.5.0 |
 | JDK | 17 |
 | JUnit | 6.1.3 |
-| Android NDK | Not wired yet — Phase 0.2 only |
+| Android NDK | r28+ (28.2.13676358) — `:asr` links `libtinyasr.a` via CMake; CI verifies 16 KB alignment (N11) |
 
 ## 🗺️ Roadmap
 
 | Phase | Outcome |
 |---|---|
-| 0. Proof | TinyASR transcribes a WAV file on a real phone |
+| 0. Proof | TinyASR transcribes a WAV file on a real phone  *(agent layers done — emulator structural run green; 50× load/free, known-clip WER and the WAV exit themselves still need a phone)* |
 | 1. Voice keyboard | Dictate into any text field, offline |
 | 2. Cleanup | Fillers, dictionary, snippets, history |
 | 3. AI polish | Opt-in LLM with safe fallback |

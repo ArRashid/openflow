@@ -18,6 +18,26 @@ All notable changes to OpenFlow are documented here. The format is based on Keep
 - None yet.
 - Phase 0.2 (TinyASR build, models, JNI) is blocked on model downloads and a real phone.
 
+## [0.2] — 2026-12-31 (Phase 0.2 — agent layers)
+
+### Added
+- Vendored TinyASR snapshot at pinned commit `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` (N1 vendored fallback; RULES N2 — byte-exact copy, no local patches) under `third_party/tinyasr/`, with `README.md` and `VERIFY.md` documenting verification.
+- `models/catalog.json` — pinned model revision `0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239`; `en-ru-uk` en-ru-uk pack + `silero_vad.onnx`, with SHA-256 pinned to the `.gz` sources (payloads gitignored, never committed).
+- `:asr` module: `TinyAsrEngine` companion (version check N4 at construction, typed exceptions N6), `TinyAsrSession` (one language per session N6, auto-close N9), `TinyAsrNative` (`extern "C"` JNI bridge, UTF-8 strings N8), `TinyAsrParser` (commit/partial/replace/eou + Hindi/emoji, 15 unit tests).
+- CMake + cargo-ndk static lib `libtinyasr.a` for arm64-v8a and x86_64, linked via `:asr` externalNativeBuild; `libopenflow_asr.so` exports all 13 bridge symbols with plain JNI names (extern "C" fix).
+- Debug driver `TinyAsrCheckActivity` — version (N4) → real load → wrong-language rejection → session create → push → finish → lang → close → engine close → corrupt/missing/unknown-language rejection.
+- `NOTICE` credits TinyASR (Apache-2.0) and Silero VAD (MIT).
+- CI: NDK r28+ + cargo-ndk build + `zipalign -c -P 16 -v 4` 16 KB alignment check (N11).
+
+### Fixed
+- JNI bridge functions in `openflow_asr.cpp` were compiled without `extern "C"`, producing mangled export names and an `UnsatisfiedLinkError` on install. Wrapped the bridge in `extern "C"`.
+
+### Changed
+- Rust vendored snapshot now carries `third_party/tinyasr/.gitignore` (excludes `target/`, `Cargo.lock`); build artifacts are not committed.
+
+### Not done (needs human)
+- WAV-transcript exit, 50× load/free, and known-clip WER — real phone required. Emulator structural checks are green but do not stand in for the Phase 0 exit.
+
 ## [Unreleased]
 
 - None.

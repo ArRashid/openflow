@@ -82,7 +82,7 @@ OpenFlow/
 ├── app/  ime/  bubble/  dictation/  text/  llm/  data/
 ├── asr/
 │   └── src/main/cpp/          # JNI shim + CMake
-├── third_party/tinyasr/       # git submodule, pinned commit
+├── third_party/tinyasr/       # vendored snapshot, reviewed commit
 ├── models/catalog.json        # pack → languages, URL, size, SHA-256
 ├── testdata/                  # consented or public-domain clips only
 └── README.md  ARCHITECTURE.md  RULES.md

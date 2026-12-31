@@ -2,6 +2,8 @@
 .gradle/
 build/
 **/build/
+.cxx/
+**/.cxx/
 
 # IDE
 .idea/
@@ -22,6 +24,10 @@ __pycache__/
 *.pyc
 
 # Model payloads — never commit model binaries (only models/catalog.json)
+models/*.tzf
+models/*.onnx
+models/*.tpar
+models/*.bin
 models/*.tzf.gz
 models/*.onnx.gz
 models/*.tpar.gz

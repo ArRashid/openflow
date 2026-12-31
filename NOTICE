@@ -3,11 +3,20 @@ Copyright (c) 2026 OpenFlow maintainers
 License: Apache-2.0
 
 OpenFlow is an open-source, offline-first voice dictation app for Android.
-It is built in phases per IMPLEMENTATION.md; no Phase 0.2 content shipped yet.
+It is built in phases per IMPLEMENTATION.md.
 
 License text: see LICENSE (Apache-2.0).
 
-Third-party credits: none shipped in this scaffold. Phase 0.2 will credit
-TinyASR and Silero VAD (at most 120 chars per block, per RULES R3) in the
-license screen when those components are wired in. Until then, no third-party
-binaries are bundled.
+Third-party components:
+
+TinyASR (Apache-2.0)
+Copyright (c) 2026 dkaraush. Vendored snapshot, pinned commit
+c2e03f26442ab2e4b9e14c3919a85eede2f86d84.
+See third_party/tinyasr/LICENSE.
+
+Silero VAD (MIT)
+Copyright (c) 2026 Surya (@rusvero). Speech-detection model used by
+TinyASR. See third_party/tinyasr/VERIFY.md for the pinned revision.
+
+Training data: no training data from TinyASR or Silero or any other source
+is included or redistributed by this project.
