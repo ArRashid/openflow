@@ -7,11 +7,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.openflow.app"
+        applicationId = "io.github.arrashid.openflow"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "0.0.0"
+        versionName = "0.1.0"
     }
 
     // Debug suffix only. Release shrinks (R8) and may be signed from

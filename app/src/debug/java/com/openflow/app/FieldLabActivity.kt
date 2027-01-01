@@ -13,7 +13,7 @@ import android.widget.TextView
  * Debug-only field laboratory for Step 1.3. One screen with the field flavours the
  * keyboard must handle: normal, multi-line, password, PIN, no-learning and web.
  * Launched explicitly via `adb shell am start -n
- * com.openflow.app.debug/com.openflow.app.FieldLabActivity` (debug build only).
+ * io.github.arrashid.openflow.debug/com.openflow.app.FieldLabActivity` (debug build only).
  * Fields are plain views; nothing here reads or logs what is typed (P2).
  */
 class FieldLabActivity : Activity() {

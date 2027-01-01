@@ -1,0 +1,6 @@
+First release.
+* Voice keyboard with offline speech recognition
+* 38 language packs, downloaded once
+* Filler removal, personal dictionary, snippets, optional history
+* Optional AI polish and floating bubble, both off by default
+Early version: tested on an emulator, not yet proven on real phones.

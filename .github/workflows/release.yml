@@ -1,0 +1,68 @@
+# A tag such as v0.1.0 builds the signed app and puts it on the release page.
+# The F-Droid repo at https://gitlab.com/ArRashid/fdroid takes it from there.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CERTIFICATE: 670209c2a41a1418e504a9b01021e6c1852e2abb3441812f5e13288818515b50
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: "platform-tools build-tools;36.0.0 ndk;28.2.13676358"
+      - name: Install Rust and cargo-ndk
+        run: |
+          rustup update stable
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Tag and version must match, and the notes must exist
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          code=$(grep -oP 'versionCode = \K\d+' app/build.gradle.kts)
+          test "v$name" = "$GITHUB_REF_NAME"
+          notes=fastlane/metadata/android/en-US/changelogs/$code.txt
+          test -s "$notes"
+          echo "VERSION=$name" >> "$GITHUB_ENV"
+          echo "NOTES=$notes" >> "$GITHUB_ENV"
+      - name: Lint and test
+        run: ./gradlew lint test
+      - name: Build the signed app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OPENFLOW_KEYSTORE_BASE64 }}
+          OPENFLOW_KEYSTORE_PASSWORD: ${{ secrets.OPENFLOW_KEYSTORE_PASSWORD }}
+          OPENFLOW_KEY_PASSWORD: ${{ secrets.OPENFLOW_KEYSTORE_PASSWORD }}
+          OPENFLOW_KEY_ALIAS: openflow
+        run: |
+          export OPENFLOW_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$OPENFLOW_KEYSTORE_FILE"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$OPENFLOW_KEYSTORE_FILE"
+          ./gradlew :app:assembleWithBubbleRelease --no-daemon
+      - name: Check signature and 16 KB alignment
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          cp app/build/outputs/apk/withBubble/release/app-withBubble-release.apk "OpenFlow-$VERSION.apk"
+          "$tools/apksigner" verify --print-certs "OpenFlow-$VERSION.apk" | grep -q "SHA-256 digest: $CERTIFICATE"
+          "$tools/zipalign" -c -P 16 4 "OpenFlow-$VERSION.apk"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "OpenFlow-$VERSION.apk" --verify-tag \
+            --title "OpenFlow $VERSION" --notes-file "$NOTES"

@@ -52,4 +52,4 @@ jobs:
 
       - name: 16 KB alignment check (N11)
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 app/build/outputs/apk/withBubble/debug/app-withBubble-debug.apk

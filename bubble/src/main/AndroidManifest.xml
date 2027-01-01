@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Opened only by a tap on the bubble (P11). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The armed bubble runs as a foreground service (needed since API 28). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Foreground-service type "microphone", API 34+ (declared for the armed service). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- The bubble floats over other apps when armed. -->

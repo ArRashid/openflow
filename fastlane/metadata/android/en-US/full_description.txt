@@ -1,0 +1,12 @@
+OpenFlow turns speech into text on your phone. Switch to the OpenFlow keyboard, tap Speak, and the words go into the app you are using.
+
+* Speech is recognised on the phone. Audio is never uploaded or saved.
+* 38 language packs (78 languages), downloaded once from Hugging Face, checked, then fully offline
+* Removes filler words, keeps your own names and snippets
+* Optional AI polish with a server you choose, off by default
+* Optional floating bubble beside any keyboard (uses an accessibility service only if you turn it on)
+* No account, ads, analytics or tracking
+
+Early version: tested on an emulator, not yet proven on real phones. Please report what works and what does not.
+
+Needs Android 9 or newer.

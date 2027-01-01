@@ -26,4 +26,4 @@ no account and no cloud.
 
 ## F-Droid metadata
 
-See metadata/com.openflow.app.yml. Signing key and publishing are human-only.
+See metadata/io.github.arrashid.openflow.yml. Signing key and publishing are human-only.

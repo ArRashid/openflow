@@ -2,7 +2,15 @@
 
 All notable changes to OpenFlow are documented here. The format is based on Keep a Changelog.
 
-## [Unreleased]
+## [0.1.0] — 2027-01-01 (first public release)
+
+### Changed
+- App ID is now `io.github.arrashid.openflow`; remove any earlier debug or test build.
+
+### Fixed
+- The floating bubble lacked the `FOREGROUND_SERVICE` permission.
+
+## [Earlier unreleased notes]
 
 ### Added
 - Bengali voice pack; language packs are listed one language at a time.

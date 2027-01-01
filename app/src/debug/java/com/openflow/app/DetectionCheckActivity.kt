@@ -11,7 +11,7 @@ import java.nio.ByteOrder
 
 /**
  * Debug-only driver proving tinylid detection works (Phase 5.1). Launched with
- * `adb shell am start -n com.openflow.app.debug/com.openflow.app.DetectionCheckActivity`
+ * `adb shell am start -n io.github.arrashid.openflow.debug/com.openflow.app.DetectionCheckActivity`
  * plus extras `models_dir` (default /data/local/tmp/openflow), `clip` (float32 LE
  * 16 kHz mono PCM), and `candidates` (comma-separated, default "en,hi"). Logs only
  * the detected language code and confidence — never audio or transcripts (P2).

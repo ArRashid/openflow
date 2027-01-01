@@ -10,7 +10,7 @@ import com.openflow.asr.TinyAsrEngine
  * Debug-only driver proving the TinyASR native engine works on the emulator.
  *
  * Launched explicitly with an intent (`adb shell am start -n
- * com.openflow.app.debug/com.openflow.app.TinyAsrCheckActivity`), gated to the
+ * io.github.arrashid.openflow.debug/com.openflow.app.TinyAsrCheckActivity`), gated to the
  * debug build type and never included in release. Logs only states, counts and
  * reasons — never transcripts and never audio (P2); the pushed audio is synthetic
  * silence.

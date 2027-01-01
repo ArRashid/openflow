@@ -20,7 +20,7 @@ import java.io.File
 /**
  * Debug-only dictation driver for phone/emulator testing.
  * Launched explicitly with an intent (`adb shell am start -n
- * com.openflow.app.debug/com.openflow.app.DictationCheckActivity`), gated to debug build type.
+ * io.github.arrashid.openflow.debug/com.openflow.app.DictationCheckActivity`), gated to debug build type.
  *
  * Two user-triggered tests, both using the same loaded engine:
  *  - clip: float32 LE samples from a device-only file (never committed, P2);

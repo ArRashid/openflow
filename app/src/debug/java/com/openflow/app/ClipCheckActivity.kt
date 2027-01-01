@@ -13,7 +13,7 @@ import com.openflow.asr.WerNormalizer
  * Debug-only WAV-check driver for the en-ru-uk model on the emulator.
  *
  * Launched explicitly with an intent (`adb shell am start -n
- * com.openflow.app.debug/com.openflow.app.ClipCheckActivity -e models_dir /data/local/tmp/openflow`).
+ * io.github.arrashid.openflow.debug/com.openflow.app.ClipCheckActivity -e models_dir /data/local/tmp/openflow`).
  * Never included in release. Reads a little-endian float32 clip (`clip_f32`) and a
  * reference transcript (`reference`) from the emulator — never from the repo —
  * runs the clip through the native engine, and logs numeric WER only (P2: never
