@@ -1,0 +1,5 @@
+* New look for the app, keyboard and floating bubble, in light and dark
+* Setup shows your progress; language packs are easier to manage
+* Fixed: the floating bubble could stay invisible and flicker the keyboard
+* Fixed: cancelling the bubble consent left the switch on
+Early version: tested on an emulator, not yet proven on real phones.

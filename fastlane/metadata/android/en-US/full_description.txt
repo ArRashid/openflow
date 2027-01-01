@@ -1,4 +1,4 @@
-OpenFlow turns speech into text on your phone. Switch to the OpenFlow keyboard, tap Speak, and the words go into the app you are using.
+OpenFlow turns speech into text on your phone. Switch to the OpenFlow keyboard, tap the microphone, and the words go into the app you are using.
 
 * Speech is recognised on the phone. Audio is never uploaded or saved.
 * 38 language packs (78 languages), downloaded once from Hugging Face, checked, then fully offline

@@ -2,7 +2,7 @@
 
 All notable changes to OpenFlow are documented here. The format is based on Keep a Changelog.
 
-## [Unreleased]
+## [0.1.1] — 2027-01-01
 
 ### Changed
 - New look for the app, keyboard and floating bubble, with light and dark colours (system colours on Android 12+).
