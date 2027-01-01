@@ -13,3 +13,13 @@ android {
 dependencies {
     api(project(":dictation"))
 }
+
+dependencies {
+    testImplementation(libs.junitJupiter)
+    testImplementation(libs.orgJson) // android.jar only has stubs of org.json in unit tests
+    testRuntimeOnly(libs.junitPlatformLauncher)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}

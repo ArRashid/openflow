@@ -15,6 +15,8 @@ data class SpeechPreview(
     val open: List<String>,
     /** Strong, committed-toward-the-end words. */
     val tail: List<String>,
+    /** Words that are already final in this session. */
+    val committed: List<String> = emptyList(),
 )
 
 /** One live recognition session: one language, one PCM stream. */
@@ -66,6 +68,9 @@ interface TextPipeline {
 /** Cleaned text in, polished text or a typed failure out; never throws to the UI. */
 interface Polisher {
     fun polish(text: String): Result<String>
+
+    /** Abandons an in-flight [polish] call, if the implementation can. */
+    fun cancel() {}
 }
 
 /** The single insertion point. One text per session, once, at the end (RULES R5). */

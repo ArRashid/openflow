@@ -165,7 +165,8 @@ class TinyAsrEngine : AutoCloseable {
         if (models != 0L) {
             val m = models
             models = 0L
-            TinyAsrNative.shimFree(m)
+            // N5: free on the inference thread, behind any call still queued there.
+            dispatchOrThrow(CLOSE_TIMEOUT_MS, "free models") { TinyAsrNative.shimFree(m) }
         }
         // 3. shutdown the inference thread
         try { executor.shutdownNow() } catch (e: Throwable) { /* swallowed */ }

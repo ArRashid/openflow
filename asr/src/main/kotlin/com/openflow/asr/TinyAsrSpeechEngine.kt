@@ -10,7 +10,7 @@ import com.openflow.dictation.SpeechSession
  */
 class TinyAsrSpeechEngine(private val inner: TinyAsrEngine) : SpeechEngine {
 
-    override val isLoaded: Boolean = inner.isLoaded()
+    override val isLoaded: Boolean get() = inner.isLoaded()
 
     override fun languages(): List<String> = inner.languages()
 

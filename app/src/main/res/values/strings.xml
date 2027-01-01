@@ -1,4 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OpenFlow</string>
+    <string name="settings">Settings</string>
+    <string name="packs">Language packs</string>
+    <string name="dictionary">Personal dictionary</string>
+    <string name="snippets">Snippets</string>
+    <string name="history">History</string>
+    <string name="polish">AI polish</string>
+    <string name="licences">Licences</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_named">Delete “%1$s”</string>
+    <string name="save">Save</string>
+    <string name="copy">Copy</string>
+    <string name="none">none</string>
+    <string name="entry">%1$s → %2$s</string>
+
+    <string name="home_intro">Speak into any app. Your voice is recognised on this phone and never uploaded. Finish these four steps once.</string>
+    <string name="home_ready">Ready. In any app, switch to the OpenFlow keyboard and tap Speak.</string>
+    <string name="step_done">✓ %1$d. %2$s</string>
+    <string name="step_todo">%1$d. %2$s</string>
+    <string name="step_mic">Allow the microphone</string>
+    <string name="step_mic_action">Allow microphone</string>
+    <string name="step_pack">Download a language</string>
+    <string name="step_pack_action">Choose a language</string>
+    <string name="step_enable">Turn on the OpenFlow keyboard</string>
+    <string name="step_enable_action">Open keyboard settings</string>
+    <string name="step_select">Switch to OpenFlow</string>
+    <string name="step_select_action">Choose keyboard</string>
+    <string name="mic_denied">Dictation needs the microphone. It opens only when you tap Speak.</string>
+    <string name="practice">Try it here</string>
+    <string name="practice_hint">Tap here, then tap Speak</string>
+
+    <string name="packs_intro">Packs are downloaded once from Hugging Face, checked, and then work offline.</string>
+    <string name="packs_download">Download (%1$d MB)</string>
+    <string name="packs_installed">Installed</string>
+    <string name="packs_starting">Starting download…</string>
+    <string name="packs_progress">%1$s: %2$.1f of %3$.1f MB</string>
+    <string name="packs_failed">Failed: %1$s</string>
+    <string name="packs_delete_confirm">Delete this language pack?</string>
+    <string name="packs_import_title">Import from a file</string>
+    <string name="packs_import_help">Use a model file you already have (.tzf or .tzf.gz, and silero_vad.onnx.gz) to set up without going online.</string>
+    <string name="packs_import">Choose file</string>
+    <string name="packs_importing">Checking the file…</string>
+    <string name="packs_imported">Imported %1$s</string>
+    <string name="packs_unreadable">the file could not be opened</string>
+    <string name="packs_need_vad">import silero_vad.onnx.gz or download a pack first</string>
+    <string name="packs_unknown_title">Unverified model</string>
+    <string name="packs_unknown_message">This file does not match any published pack, so OpenFlow cannot verify it. A damaged or hostile model could crash the keyboard. Import it only if you trust where it came from.</string>
+    <string name="packs_unknown_accept">Import anyway</string>
+    <string name="error_no_pack">no language pack is installed</string>
+    <string name="error_engine_busy">another dictation is still running</string>
+
+    <string name="settings_language">Dictation language: %1$s</string>
+    <string name="settings_cleanup">Cleanup (works offline)</string>
+    <string name="settings_commands">Spoken “new line” and “new paragraph”</string>
+    <string name="settings_fillers">Remove “um” and “uh”</string>
+    <string name="settings_dictionary">Use personal dictionary</string>
+    <string name="settings_snippets">Expand snippets</string>
+    <string name="settings_more">More</string>
+
+    <string name="dictionary_help">When the recogniser writes the first word, OpenFlow types the second instead.</string>
+    <string name="dictionary_spoken">Heard as</string>
+    <string name="dictionary_written">Write as</string>
+    <string name="snippets_help">Say a short phrase and OpenFlow types the saved text.</string>
+    <string name="snippets_trigger">Phrase you say</string>
+    <string name="snippets_body">Text to type</string>
+
+    <string name="history_help">History is kept only on this phone, and only if you turn it on.</string>
+    <string name="history_keep">Keep history</string>
+    <string name="history_delete_all">Delete all</string>
+    <string name="history_delete_all_confirm">Delete all history?</string>
+
+    <string name="polish_help">Optional. Sends the text of each dictation to a provider you choose (any OpenAI-compatible HTTPS address) to tidy self-corrections and tone. If it is slow or fails, the offline text is typed instead.</string>
+    <string name="polish_on">AI polish is on.</string>
+    <string name="polish_off">AI polish is off. Nothing is sent anywhere.</string>
+    <string name="polish_url">Address, for example https://api.openai.com/v1</string>
+    <string name="polish_model">Model name</string>
+    <string name="polish_key">API key</string>
+    <string name="polish_key_saved">API key saved. Leave blank to keep it.</string>
+    <string name="polish_tone">Tone: %1$s</string>
+    <string-array name="polish_tones">
+        <item>Light</item>
+        <item>Formal</item>
+        <item>Casual</item>
+    </string-array>
+    <string name="polish_save">Save and turn on</string>
+    <string name="polish_invalid">Enter an https:// address and a model name.</string>
+    <string name="polish_saved">Saved. AI polish is on.</string>
+    <string name="polish_consent_title">Send text to this provider?</string>
+    <string name="polish_consent">The text of each dictation and your chosen tone will be sent to:\n%1$s\n\nAudio, app names, contacts and surrounding text are never sent. Password and private fields are never sent.</string>
+    <string name="polish_agree">I agree</string>
+    <string name="polish_test">Test connection</string>
+    <string name="polish_testing">Testing with a sample sentence…</string>
+    <string name="polish_sample">um the meeting is on Tuesday no Wednesday</string>
+    <string name="polish_test_ok">It works. Reply: %1$s</string>
+    <string name="polish_test_failed">Test failed: %1$s</string>
+    <string name="polish_disable">Turn off and remove key</string>
+    <string name="polish_removed">AI polish is off and the key is removed.</string>
 </resources>

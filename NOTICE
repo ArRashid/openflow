@@ -15,8 +15,9 @@ c2e03f26442ab2e4b9e14c3919a85eede2f86d84.
 See third_party/tinyasr/LICENSE.
 
 Silero VAD (MIT)
-Copyright (c) 2026 Surya (@rusvero). Speech-detection model used by
+Copyright (c) 2020-present Silero Team. Speech-detection model used by
 TinyASR. See third_party/tinyasr/VERIFY.md for the pinned revision.
 
-Training data: no training data from TinyASR or Silero or any other source
-is included or redistributed by this project.
+Training data: the TinyASR models were trained primarily on YODAS v3
+(ESPnet, CC BY 3.0, https://huggingface.co/datasets/espnet/yodas3).
+No training data is included or redistributed by this project.

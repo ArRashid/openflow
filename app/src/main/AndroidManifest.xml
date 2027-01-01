@@ -1,28 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Normal permission, granted on install; used ONLY by the model downloader (RULES P8). -->
+    <!-- Normal permission; used only by the model downloader and opt-in AI polish (RULES P8). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="OpenFlow"
+        android:name=".OpenFlowApp"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
         android:allowBackup="false"
-        android:exported="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Debug-only activities -->
-        <activity
-            android:name=".DictationCheckActivity"
-            android:exported="true" />
-
+        <!-- Exported: the system opens it from the keyboard's settings entry. -->
+        <activity android:name=".SettingsActivity" android:exported="true" />
+        <activity android:name=".PacksActivity" android:exported="false" />
+        <activity android:name=".EntriesActivity" android:exported="false" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
+        <activity android:name=".PolishActivity" android:exported="false" />
+        <activity android:name=".LicencesActivity" android:exported="false" />
     </application>
 </manifest>

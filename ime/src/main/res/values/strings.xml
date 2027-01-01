@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">OpenFlow voice</string>
+    <string name="ime_ready">Tap the microphone and speak</string>
+    <string name="ime_loading">Loading the language model…</string>
+    <string name="ime_listening">Listening. Tap Stop when you are done.</string>
+    <string name="ime_finishing">Finishing…</string>
+    <string name="ime_processing">Cleaning up…</string>
+    <string name="ime_password">Dictation is off in password fields</string>
+    <string name="ime_need_mic">Tap the microphone to allow microphone access in OpenFlow</string>
+    <string name="ime_need_pack">Tap the microphone to download a language in OpenFlow</string>
+    <string name="ime_load_failed">Could not load the language: %1$s</string>
+    <string name="ime_failed">Dictation failed: %1$s</string>
+    <string name="ime_held">The text field changed, so nothing was typed. Copy or discard the text.</string>
+    <string name="ime_undo_refused">Undo skipped: the text has changed</string>
+    <string name="ime_mic">🎤 Speak</string>
+    <string name="ime_stop">⏹ Stop</string>
+    <string name="ime_language">Change language</string>
+    <string name="ime_undo">Undo</string>
+    <string name="ime_raw">Use raw text</string>
+    <string name="ime_cancel">Cancel</string>
+    <string name="ime_copy">Copy</string>
+    <string name="ime_discard">Discard</string>
+    <string name="ime_switch">Back to your usual keyboard</string>
+    <string name="ime_settings">Open OpenFlow</string>
+    <string name="ime_space">Space</string>
+    <string name="ime_backspace">Backspace</string>
+    <string name="ime_enter">Enter</string>
+    <string name="ime_switch_symbol" translatable="false">⌨</string>
+    <string name="ime_settings_symbol" translatable="false">⚙</string>
+    <string name="ime_backspace_symbol" translatable="false">⌫</string>
+    <string name="ime_enter_symbol" translatable="false">⏎</string>
+</resources>

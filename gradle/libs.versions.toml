@@ -5,6 +5,7 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 junit = "6.1.3"
 kotlinxCoroutines = "1.8.0"
+orgJson = "20240303"
 
 [libraries]
 junitJupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
@@ -12,6 +13,7 @@ kotlinxCoroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-cor
 kotlinxCoroutinesAndroid = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinTest = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 junitPlatformLauncher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit" }
+orgJson = { module = "org.json:json", version.ref = "orgJson" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

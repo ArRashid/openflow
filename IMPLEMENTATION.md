@@ -2,7 +2,7 @@
 title: IMPLEMENTATION
 status: draft
 author: OpenFlow maintainers
-lastupdate: 2026-12-31
+lastupdate: 2027-01-01
 reviewby: 2027-06-30
 system: OpenFlow
 tags: [implementation, phases, testing, ai-agent]
@@ -57,15 +57,15 @@ The agent updates this table at the end of each step. Allowed states: `todo`, `d
 | 0.2 TinyASR on Android | done (agent layers) | Emulator `nf36`, this checkout: parser unit tests 15/15 green; debug driver `TinyAsrCheckActivity` green in logcat (fresh install, real `.tzf` load, session create/push/finish/lang/close/free, corrupt/missing/unknown-language all rejected with typed errors); `.cxx.socheck` deleted; `NOTICE` credited; 16 KB alignment CI step added. **WAV transcript, 50× load/free and known-clip WER: needs human (real phone).** |
 | 0.3 Accuracy gate | agent layers | Pure-Kotlin `WerNormalizer` (NFKC fold, Devanagari/Arabic-Indic digit fold, case fold, tokenisation on any non-letter/non-digit/mark boundary, leading-zero strip) + `Wer` (Levenshtein WER over token lists, substitutions/deletions/insertions counted). 17 unit tests green on this checkout (`./gradlew.bat :asr:test` — 32/32 with parser tests); `lint` green. `docs/reports/asr-baseline.md` with real WER/speed/memory: needs the human (50 consented clips per group + a real phone) — no report is written yet. `hi-mr-ur` is pinned in `models/catalog.json` (same revision; SHA-256 `e3e9...a94ed`, 31.8 MiB); the report still needs the human's 50 consented clips plus a real phone. |
 | 1.1 Dictation core | done (agent layers) | **End-to-end dictation working on emulator**: `:dictation` pure-Kotlin module (`de001447ff`, 25 unit tests green), `:asr` SpeechEngine/TinyAsrSpeechSession wrappers bridging to native engine, debug-only DictationCheckActivity harness in `:app`. Full build (`./gradlew.bat :dictation:test :asr:test lint assembleDebug`) → BUILD SUCCESS. Emulator test on nf36 AVD: loaded en model (langCount=3), read 17.5s audio clip, pushed through 18 chunks, **recognized 28 committed words** (`step=finish words=28 viaCommitReplace`). All logs P2-compliant (numeric evidence only). Commit `e66c5ee` wires all five files together.
-| 1.2 Model manager | doing | `ModelManager` committed (`832a52ea4d`): catalog parse against a pinned HF revision, SHA-256 helper, storage check and delete-in-use guard — unit tests green. Pack-status screen in MainActivity, emulator-verified (`b525fb2b8b`, APK-asset catalog fallback `9484985140`). Downloader complete (`f395d9f24c` + INTERNET manifest fix `dbafef50d6`): streaming download with SHA-256 while streaming, size check vs catalog, gzip strip + unzip, atomic temp→move install, idempotent skip-if-installed; 4 mock-server tests green. Emulator E2E: both launch packs downloaded into filesDir/models (en-ru-uk 38.3 MB, hi-mr-ur 42.9 MB), temps gone, no crashes. **Airplane-mode gate met on nf36**: wifi+data off, DictationCheckActivity loaded en-ru-uk from filesDir/models and recognized 28 words; the harness now shows every step + result on screen instead of finishing silently (this session). Still open: low-storage unit test, kill-during-unzip recovery + startup sweep of stale temps, file-import UI. |
-| 1.3 Keyboard | todo | |
-| 1.4 Onboarding | todo | |
-| 2.1 Rules | todo | |
-| 2.2 Dictionary and snippets | todo | |
-| 2.3 History | todo | |
-| 3.1 Consent and keys | todo | |
-| 3.2 Provider | todo | |
-| 3.3 Fallback and evaluation | todo | |
+| 1.2 Model manager | needs human | Real storage check (was a hardcoded 1 GB), start-up sweep of temp files, file import with unverified-file warning, delete; unit tested. Emulator: delete and re-download of the Hindi pack. **Not run on a device:** kill-during-unzip recovery, file import through the picker. |
+| 1.3 Keyboard | needs human | `OpenFlowImeService` with live preview, one commit per session, undo, use-raw-text, Held state, password block. Emulator (recorded clip in place of the mic, debug build only): dictation into the practice field, undo, password field blocked, airplane mode, no transcript in logcat. Fixed lost words: commit events sent during push were discarded. **Not run:** real microphone, WhatsApp/Gmail/Chrome, other phone brands, rotation, call interruption, field-change-to-Held on a device. |
+| 1.4 Onboarding | needs human | Four-step setup driven by real system state, practice field, settings. Emulator: completed state and keyboard selection. **Not run:** fresh install from zero, mic denied permanently, large font, TalkBack, a new user unaided. |
+| 2.1 Rules | doing | Spoken commands and fillers, unit tested (English 31 cases, Hindi 12). **Open:** 30 Hindi cases and review by a fluent speaker. |
+| 2.2 Dictionary and snippets | doing | SQLite tables, edit screens, pipeline stages; dictionary correction seen on the emulator. **Open:** snippets on a device, TinyASR context biasing (needs JNI and a phone measurement). |
+| 2.3 History | doing | Off by default, list/copy/delete/delete all, capped at 500. Emulator: entries recorded when on. **Not run on a device:** delete all, no-learning field. |
+| 3.1 Consent and keys | doing | Consent per exact address, Keystore-encrypted key, https only. Emulator: consent dialog shown; typed test key not found as plain text in app files. |
+| 3.2 Provider | doing | OpenAI-compatible client with typed errors, unit tested against a local server. A change of address removes the stored key. |
+| 3.3 Fallback and evaluation | needs human | 4 s limit and output checks, unit tested. Emulator: unreachable provider still inserted the offline text once. **Open:** 40-case evaluation with a real provider and key. |
 | 4.1 Bubble spike | todo | |
 | 4.2 Bubble | todo | |
 | 5.1 Packs and detection | todo | |

@@ -11,7 +11,9 @@ related: [README, RULES, IMPLEMENTATION]
 
 # 🧩 OpenFlow architecture
 
-> How OpenFlow turns speech into text inside other apps. Nothing is built yet: this is the target design, and unproven parts are listed under [Open questions](#open-questions).
+> How OpenFlow turns speech into text inside other apps. This is the target design; unproven parts are listed under [Open questions](#open-questions).
+>
+> **Where the code differs today:** screens use framework Android views (not Compose), storage is `SQLiteOpenHelper` and `SharedPreferences` (not Room or DataStore), which adds no runtime dependencies. The model downloader lives in `:data`, not `:asr`. `:text` takes no dependency on `:dictation`; `:app` adapts it. `:bubble` is empty.
 
 ## 🎯 In one line
 

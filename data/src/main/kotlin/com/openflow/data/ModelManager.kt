@@ -1,8 +1,12 @@
 package com.openflow.data
 
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
@@ -16,7 +20,9 @@ import org.json.JSONObject
  * Manages model packs: downloads from pinned Hugging Face revision, validates SHA-256 hashes,
  * installs atomically, and enforces delete-in-use guards. Lives in :data module to own storage logic (R1/R8).
  */
-class ModelManager {
+class ModelManager(
+    private val freeSpace: (File) -> Long = { it.usableSpace },
+) {
     
     data class Revision(val hash: String)
 
@@ -135,6 +141,8 @@ class ModelManager {
             DownloadResult.Success(asrPath)
         } catch (failure: DownloadFailure) {
             DownloadResult.Failed(failure.message ?: "download failed", failure.errorType)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             DownloadResult.Failed(error.message ?: "download failed", DownloadResult.ErrorType.UNKNOWN)
         }
@@ -155,11 +163,13 @@ class ModelManager {
         // every launch costs more than it saves; removal goes through tryDeletePack.
         if (finalFile.exists() && finalFile.length() > 0) return@withContext finalFile
 
-        val storage = checkStorageAvailable(file.sizeBytes * 2)
+        // The archive and the unpacked model exist side by side; packs unpack to under 2x.
+        val storage = checkStorageAvailable(targetDir, file.sizeBytes * 3)
         if (!storage.sufficient) {
             throw DownloadFailure(
                 DownloadResult.ErrorType.STORAGE_FULL,
-                "need ${file.sizeBytes} bytes for '$fileName', only ${storage.availableBytes} available"
+                "not enough storage: need ${storage.requiredBytes / 1_000_000} MB, " +
+                    "${storage.availableBytes / 1_000_000} MB free"
             )
         }
 
@@ -180,7 +190,7 @@ class ModelManager {
         }
     }
 
-    private fun downloadToTemp(file: PackFile, target: File, onProgress: (String, Long, Long) -> Unit) {
+    private suspend fun downloadToTemp(file: PackFile, target: File, onProgress: (String, Long, Long) -> Unit) {
         val connection = URL(file.url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
         connection.readTimeout = 30_000
@@ -196,6 +206,7 @@ class ModelManager {
             target.outputStream().use { out ->
                 connection.inputStream.use { input ->
                     while (true) {
+                        coroutineContext.ensureActive()
                         val read = input.read(buffer)
                         if (read < 0) break
                         digest.update(buffer, 0, read)
@@ -220,6 +231,8 @@ class ModelManager {
             }
         } catch (failure: DownloadFailure) {
             throw failure
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             throw DownloadFailure(DownloadResult.ErrorType.NETWORK_ERROR, "network error: ${error.message}")
         } finally {
@@ -242,12 +255,122 @@ class ModelManager {
         }
     }
 
-    suspend fun checkStorageAvailable(requiredBytes: Long): StorageCheck = withContext(Dispatchers.IO) {
-        // For JVM unit tests, we can't access Android's storage APIs directly
-        // In production, this would use android.os.Environment or File.getTotalUsableSpace()
-        // Return a placeholder indicating test environment limitation
-        val freeBytes = 1024L * 1024L * 1024L // Mock 1GB for testing
+    suspend fun checkStorageAvailable(dir: File, requiredBytes: Long): StorageCheck = withContext(Dispatchers.IO) {
+        val freeBytes = freeSpace(dir)
         StorageCheck(freeBytes, requiredBytes, freeBytes >= requiredBytes)
+    }
+
+    // ------------------------------------------------------------------
+    // Installed files
+    // ------------------------------------------------------------------
+
+    /** Removes temp files left by a process killed mid-download or mid-unzip. Call at start-up. */
+    fun sweepTemps(dir: File) {
+        dir.listFiles()
+            ?.filter { f -> TEMP_SUFFIXES.any { f.name.endsWith(it) } }
+            ?.forEach { it.delete() }
+    }
+
+    fun vadFile(dir: File): File = File(dir, VAD_NAME)
+
+    fun modelFile(dir: File, packId: String): File = File(dir, "$packId.tzf")
+
+    /** Ids of every recogniser on disk, downloaded or imported. */
+    fun installedPacks(dir: File): List<String> =
+        dir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".tzf") && it.length() > 0 }
+            ?.map { it.name.removeSuffix(".tzf") }
+            ?.sorted()
+            .orEmpty()
+
+    /** Deletes one recogniser; the shared speech detector goes with the last one. */
+    fun deletePack(dir: File, packId: String): Result<Unit> {
+        if (isPackActive(packId)) {
+            return Result.failure(IllegalStateException("Cannot delete '$packId': session is active"))
+        }
+        val file = modelFile(dir, packId)
+        if (file.exists() && !file.delete()) {
+            return Result.failure(IllegalStateException("Could not delete '$packId'"))
+        }
+        if (installedPacks(dir).isEmpty()) vadFile(dir).delete()
+        return Result.success(Unit)
+    }
+
+    // ------------------------------------------------------------------
+    // File import (P9): a file whose hash is in the catalog installs directly; anything else
+    // only after the user confirms a warning.
+    // ------------------------------------------------------------------
+
+    sealed interface ImportResult {
+        data class Installed(val file: File) : ImportResult
+
+        /** Not in the catalog. Nothing was installed; retry with `allowUnknown` to accept it. */
+        data object Unknown : ImportResult
+
+        data class Rejected(val reason: String) : ImportResult
+    }
+
+    suspend fun importFile(
+        input: InputStream,
+        displayName: String,
+        dir: File,
+        catalog: Catalog,
+        allowUnknown: Boolean = false,
+    ): ImportResult = withContext(Dispatchers.IO) {
+        if (!dir.exists() && !dir.mkdirs()) return@withContext ImportResult.Rejected("cannot create $dir")
+        val staged = File(dir, "import.download")
+        val unpacked = File(dir, "import.unpacked")
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            staged.outputStream().use { out ->
+                val buffer = ByteArray(8192)
+                var total = 0L
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    total += read
+                    if (total > MAX_IMPORT_BYTES) return@withContext ImportResult.Rejected("file is too large")
+                    digest.update(buffer, 0, read)
+                    out.write(buffer, 0, read)
+                }
+            }
+            val hash = sha256Hex(digest.digest())
+            val files = catalog.packs.flatMap { listOf(it.asrFile, it.vadFile) }
+            val known = files.firstOrNull { it.sha256.equals(hash, ignoreCase = true) }
+
+            val name = known?.url?.substringAfterLast('/') ?: displayName.substringAfterLast('/')
+            val finalName = name.removeSuffix(".gz")
+            if (known == null) {
+                if (!finalName.endsWith(".tzf") || !SAFE_NAME.matches(finalName)) {
+                    return@withContext ImportResult.Rejected("not a model file (.tzf or .tzf.gz)")
+                }
+                // Never let an unverified file replace a verified model.
+                val catalogNames = files.map { it.url.substringAfterLast('/').removeSuffix(".gz") }
+                if (finalName in catalogNames) {
+                    return@withContext ImportResult.Rejected("does not match the published $finalName")
+                }
+                if (!allowUnknown) return@withContext ImportResult.Unknown
+            }
+
+            val source = if (name.endsWith(".gz")) {
+                try {
+                    gunzipTo(staged, unpacked)
+                } catch (e: DownloadFailure) {
+                    return@withContext ImportResult.Rejected("cannot decompress the file")
+                }
+                unpacked
+            } else {
+                staged
+            }
+            val target = File(dir, finalName)
+            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            ImportResult.Installed(target)
+        } catch (e: java.io.IOException) {
+            ImportResult.Rejected("could not copy the file: ${e.message}")
+        } finally {
+            staged.delete()
+            unpacked.delete()
+        }
     }
 
     suspend fun tryDeletePack(packId: String): Result<Unit> = withContext(Dispatchers.IO) {
@@ -263,4 +386,11 @@ class ModelManager {
     fun endSession() { activePacks.clear() }
     
     fun isPackActive(packId: String): Boolean = activePacks.contains(packId)
+
+    private companion object {
+        const val VAD_NAME = "silero_vad.onnx"
+        const val MAX_IMPORT_BYTES = 200L * 1024 * 1024
+        val TEMP_SUFFIXES = listOf(".download", ".unpacked")
+        val SAFE_NAME = Regex("[A-Za-z0-9._-]+")
+    }
 }

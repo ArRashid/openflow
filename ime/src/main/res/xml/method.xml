@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.openflow.app.SettingsActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <!-- Lets the system offer "switch back" and list us as a voice input. -->
+    <subtype
+        android:imeSubtypeMode="voice"
+        android:overridesImplicitlyEnabledSubtype="true" />
+</input-method>

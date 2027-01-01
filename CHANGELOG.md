@@ -50,6 +50,17 @@ All notable changes to OpenFlow are documented here. The format is based on Keep
 
 ## [Unreleased]
 
-- None.
+### Added
+- Voice keyboard with live preview, undo, use raw text, held text and password blocking.
+- Four-step setup, settings, language pack screen with file import, licences screen.
+- Offline cleanup (spoken commands, fillers), personal dictionary, snippets, optional history.
+- Opt-in AI polish with consent per address, Keystore-encrypted key and offline fallback.
+
+### Fixed
+- Words committed while audio was still streaming were dropped from the transcript.
+- Stopping a long dictation could lose buffered audio; capture could block on inference.
+- The storage check always reported 1 GB free.
+- The release manifest declared a debug-only activity.
+- Silero VAD copyright line in `NOTICE` now matches the upstream licence.
 
 <!-- Maintained by maintainers on the same PR that touches the artifact they change. -->
