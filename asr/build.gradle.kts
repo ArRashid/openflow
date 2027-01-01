@@ -29,7 +29,7 @@ val cmakeTripel = mapOf(
 )
 
 val cargoHome = file("${System.getProperty("user.home")}/.cargo/bin")
-val cargoDefault = cargoHome.listFiles()?.firstOrNull { it.name.startsWith("cargo") }
+val cargoDefault = cargoHome.listFiles()?.firstOrNull { it.name == "cargo" || it.name == "cargo.exe" }
    ?.absolutePath ?: "cargo"
 val cargoExe = System.getenv("CARGO") ?: cargoDefault
 val cargoTasks = mutableMapOf<String, TaskProvider<Exec>>()
