@@ -28,10 +28,11 @@ A tag `v<version>` makes GitHub build, sign and publish `OpenFlow-<version>.apk`
 | Item | Where |
 |---|---|
 | Key (alias `openflow`) and password | `openflow-release.keystore` and `openflow-release.password.txt` in `~/Android/keys` |
+| Backup | Both files in the private repo `ArRashid/signing-keys` |
 | CI secrets | `OPENFLOW_KEYSTORE_BASE64`, `OPENFLOW_KEYSTORE_PASSWORD` |
 | Certificate SHA-256 | `670209c2a41a1418e504a9b01021e6c1852e2abb3441812f5e13288818515b50` |
 
-If the key or password is lost, no installed phone can be updated again. Keep the password in a password manager.
+If the key or password is lost, no installed phone can be updated again. Never replace this key.
 
 ## Rules
 
