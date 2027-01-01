@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="of_bg">#F4F8F7</color>
+    <color name="of_surface">#FFFFFF</color>
+    <color name="of_surface_variant">#E4EDEB</color>
+    <color name="of_text">#171D1C</color>
+    <color name="of_text_secondary">#4A5B58</color>
+    <color name="of_primary">#006A60</color>
+    <color name="of_on_primary">#FFFFFF</color>
+    <color name="of_primary_container">#C4EDE5</color>
+    <color name="of_on_primary_container">#00201C</color>
+    <color name="of_outline">#BCCAC7</color>
+    <color name="of_error">#BA1A1A</color>
+    <color name="of_on_error">#FFFFFF</color>
+</resources>

@@ -12,6 +12,7 @@ android {
 
 dependencies {
     api(project(":dictation"))
+    implementation(project(":ui"))
 }
 
 dependencies {

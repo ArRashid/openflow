@@ -2,6 +2,10 @@ package com.openflow.app
 
 import android.app.AlertDialog
 import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.openflow.ui.ButtonStyle
+import com.openflow.ui.R as UiR
 import com.openflow.llm.OpenAiPolisher
 import com.openflow.llm.Prompt
 
@@ -13,9 +17,29 @@ class PolishActivity : ScreenActivity() {
 
     override fun build() {
         val settings = app.settings
-        text(getString(R.string.polish_help))
-        text(getString(if (app.polishReady()) R.string.polish_on else R.string.polish_off))
+        card {
+            text(getString(R.string.polish_help))
+            text(getString(if (app.polishReady()) R.string.polish_on else R.string.polish_off), UiR.color.of_text)
+        }
+        card { form() }
+        card {
+            button(R.string.polish_test, enabled = app.polishReady()) { test() }
+            button(
+                R.string.polish_disable,
+                enabled = settings.polishEnabled || app.vault.hasKey,
+                style = ButtonStyle.Danger,
+            ) {
+                settings.polishEnabled = false
+                settings.polishConsentUrl = ""
+                app.vault.save("")
+                show(getString(R.string.polish_removed))
+            }
+            if (note.isNotEmpty()) text(note, UiR.color.of_text)
+        }
+    }
 
+    private fun form() {
+        val settings = app.settings
         val url = field(
             R.string.polish_url,
             settings.polishUrl,
@@ -29,19 +53,18 @@ class PolishActivity : ScreenActivity() {
 
         val tone = Prompt.Tone.entries.firstOrNull { it.name.equals(settings.polishTone, true) } ?: Prompt.Tone.LIGHT
         val tones = resources.getStringArray(R.array.polish_tones)
-        button(getString(R.string.polish_tone, tones[tone.ordinal])) {
+        // Updates only its own line, so what is typed but not yet saved stays.
+        lateinit var toneRow: LinearLayout
+        toneRow = row(getString(R.string.polish_tone), tones[tone.ordinal]) {
             AlertDialog.Builder(this)
                 .setItems(tones) { _, i ->
                     settings.polishTone = Prompt.Tone.entries[i].name.lowercase()
-                    // Keep what is typed but not yet saved.
-                    val typed = listOf(url, model, key).map { it.text.toString() }
-                    redraw()
-                    restore(typed)
+                    ((toneRow.getChildAt(0) as LinearLayout).getChildAt(1) as TextView).text = tones[i]
                 }
                 .show()
         }
 
-        button(R.string.polish_save) {
+        button(R.string.polish_save, style = ButtonStyle.Filled) {
             val address = url.text.toString().trim()
             if (!OpenAiPolisher.isSecure(address) || model.text.isBlank()) {
                 show(getString(R.string.polish_invalid))
@@ -69,21 +92,6 @@ class PolishActivity : ScreenActivity() {
                     .show()
             }
         }
-
-        button(R.string.polish_test, enabled = app.polishReady()) { test() }
-        button(R.string.polish_disable, enabled = settings.polishEnabled || app.vault.hasKey) {
-            settings.polishEnabled = false
-            settings.polishConsentUrl = ""
-            app.vault.save("")
-            show(getString(R.string.polish_removed))
-        }
-        if (note.isNotEmpty()) text(note)
-    }
-
-    private fun restore(values: List<String>) {
-        val fields = (0 until column.childCount).map { column.getChildAt(it) }
-            .filterIsInstance<android.widget.EditText>()
-        fields.zip(values).forEach { (field, value) -> field.setText(value) }
     }
 
     private fun show(message: String) {

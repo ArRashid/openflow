@@ -4,6 +4,9 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import com.openflow.data.ModelManager
+import com.openflow.ui.ButtonStyle
+import com.openflow.ui.dp
+import com.openflow.ui.R as UiR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,6 +21,7 @@ class PacksActivity : ScreenActivity() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var note: String? = null
     private var address = ""
+    private var advanced = false
 
     override fun onResume() {
         super.onResume()
@@ -38,69 +42,127 @@ class PacksActivity : ScreenActivity() {
         val repo = app.packs
         val ready = repo.languages()
 
-        text(getString(R.string.packs_intro))
-        if (repo.downloading) button(R.string.cancel) { repo.cancelDownload() }
-        if (repo.status.isNotBlank()) text(repo.status)
-        note?.let { text(it); note = null }
+        text(getString(R.string.packs_intro)).setPadding(dp(4), dp(4), dp(4), 0)
+        note?.let { message -> card { text(message, UiR.color.of_text) }; note = null }
+        // A download by address has no row of its own, so it is shown here.
+        if (repo.downloading && repo.downloadingId == null) card { running() }
+        if (!repo.downloading && repo.status.isNotBlank()) card { text(repo.status, UiR.color.of_text) }
 
         // Language detection model (tinylid), downloaded once and shared (Phase 5.1).
-        if (!repo.lidReady && repo.catalog.lid != null) {
-            text(getString(R.string.packs_lid))
-            button(
-                getString(R.string.packs_download, repo.catalog.lid!!.sizeBytes / 1_000_000),
-                enabled = !repo.downloading,
-            ) { repo.downloadLid() }
+        val lid = repo.catalog.lid
+        if (repo.lidReady || lid != null) {
+            card {
+                if (repo.lidReady) {
+                    row(getString(R.string.packs_lid), getString(R.string.packs_installed))
+                } else if (lid != null) {
+                    val size = lid.sizeBytes / 1_000_000
+                    row(
+                        getString(R.string.packs_lid),
+                        getString(R.string.packs_size, size),
+                        downloadButton(getString(R.string.packs_lid), size) { repo.downloadLid() },
+                    )
+                    if (repo.downloadingId == PackRepository.LID) running()
+                }
+            }
         }
-        if (repo.lidReady) text(getString(R.string.packs_lid_installed))
+
+        val catalogIds = repo.catalog.packs.map { it.id }
+        // Languages installed from a file outside the catalog.
+        val extra = repo.installed().filter { it !in catalogIds }
+        val (installed, available) = repo.catalogLanguages().partition { it in ready }
+
+        if (installed.isNotEmpty() || extra.isNotEmpty()) {
+            heading(getString(R.string.packs_installed))
+            card(top = 8) {
+                for (language in installed) {
+                    val packId = repo.packFor(language) ?: continue
+                    row(displayName(language), trailing = deleteButton(displayName(language), packId))
+                }
+                for (id in extra) {
+                    val langs = repo.languagesOf(id).map { displayName(it) }.joinToString(", ")
+                    val label = if (langs.isBlank()) id else langs
+                    row(label, trailing = deleteButton(label, id))
+                }
+            }
+        }
 
         // One row per language, in catalog order. Downloading a language downloads only the
         // voice file that contains it, so a user who wants one language never gets a bundle.
-        for (language in repo.catalogLanguages()) {
-            if (language in ready) {
-                text(displayName(language) + ": " + getString(R.string.packs_installed))
-                repo.packFor(language)?.let { packId ->
-                    button(getString(R.string.delete_named, displayName(language))) { confirmDelete(packId) }
-                }
-            } else {
-                val pack = repo.packForLanguage(language)
-                if (pack != null) {
-                    text(displayName(language) + if (repo.isTuned(language)) "" else getString(R.string.packs_untuned))
-                    button(
-                        getString(R.string.packs_download, (pack.asrFile.sizeBytes + pack.vadFile.sizeBytes) / 1_000_000),
-                        enabled = !repo.downloading,
-                    ) { repo.download(pack) }
-                }
-            }
-        }
-        // Languages installed from a file outside the catalog.
-        for (id in repo.installed()) {
-            if (repo.catalog.packs.none { it.id == id }) {
-                val langs = repo.languagesOf(id).map { displayName(it) }.joinToString(", ")
-                val label = if (langs.isBlank()) id else langs
-                text(label + ": " + getString(R.string.packs_installed))
-                button(getString(R.string.delete_named, label)) { confirmDelete(id) }
+        heading(getString(R.string.packs_available))
+        card(top = 8) {
+            for (language in available) {
+                val pack = repo.packForLanguage(language) ?: continue
+                val name = displayName(language)
+                val size = (pack.asrFile.sizeBytes + pack.vadFile.sizeBytes) / 1_000_000
+                val sizeText = getString(R.string.packs_size, size)
+                row(
+                    name,
+                    if (repo.isTuned(language)) sizeText else getString(R.string.packs_untuned, sizeText),
+                    downloadButton(name, size) { repo.download(pack) },
+                )
+                if (repo.downloadingId == pack.id) running()
             }
         }
 
+        card(top = 24) {
+            row(
+                getString(R.string.packs_advanced),
+                getString(if (advanced) R.string.packs_advanced_hide else R.string.packs_advanced_show),
+            ) {
+                advanced = !advanced
+                redraw()
+            }
+        }
+        if (advanced) advancedSection()
+    }
+
+    private fun advancedSection() {
+        val repo = app.packs
         heading(getString(R.string.packs_url_title))
-        text(getString(R.string.packs_url_help))
-        val urlField = field(R.string.packs_url_hint, address)
-        button(R.string.packs_download_url, enabled = !repo.downloading) {
-            address = urlField.text.toString().trim()
-            downloadFrom(address, allowUnknown = false)
+        card(top = 8) {
+            text(getString(R.string.packs_url_help))
+            val urlField = field(R.string.packs_url_hint, address)
+            // Progress redraws the screen, so keep what is being typed.
+            urlField.addTextChangedListener(AfterTextChanged { address = it })
+            button(R.string.packs_download_url, enabled = !repo.downloading) {
+                address = urlField.text.toString().trim()
+                downloadFrom(address, allowUnknown = false)
+            }
         }
 
         heading(getString(R.string.packs_import_title))
-        text(getString(R.string.packs_import_help))
-        button(R.string.packs_import) {
-            startActivityForResult(
-                Intent(Intent.ACTION_OPEN_DOCUMENT)
-                    .setType("*/*")
-                    .addCategory(Intent.CATEGORY_OPENABLE),
-                PICK,
-            )
+        card(top = 8) {
+            text(getString(R.string.packs_import_help))
+            button(R.string.packs_import) {
+                startActivityForResult(
+                    Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .setType("*/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE),
+                    PICK,
+                )
+            }
         }
     }
+
+    /** Progress of the running download, with a way to stop it. */
+    private fun running() {
+        progress(app.packs.fraction)
+        text(app.packs.status)
+        button(R.string.cancel, style = ButtonStyle.Plain) { app.packs.cancelDownload() }
+    }
+
+    private fun downloadButton(name: String, size: Long, onClick: () -> Unit) = iconButton(
+        UiR.drawable.of_ic_download,
+        getString(R.string.packs_download_named, name, size),
+        enabled = !app.packs.downloading,
+        onClick = onClick,
+    )
+
+    private fun deleteButton(name: String, packId: String) = iconButton(
+        UiR.drawable.of_ic_delete,
+        getString(R.string.delete_named, name),
+        style = ButtonStyle.Danger,
+    ) { confirmDelete(packId) }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != PICK || resultCode != RESULT_OK) return

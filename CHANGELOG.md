@@ -2,6 +2,18 @@
 
 All notable changes to OpenFlow are documented here. The format is based on Keep a Changelog.
 
+## [Unreleased]
+
+### Changed
+- New look for the app, keyboard and floating bubble, with light and dark colours (system colours on Android 12+).
+- Settings, language packs and other screens are grouped into cards; setup shows progress and collapses when done.
+- The shared styling lives in a new `:ui` module; no new third-party libraries.
+
+### Fixed
+- The floating bubble could stay invisible and flicker the keyboard, because its window took input focus.
+- The bubble now starts below the status bar and follows the finger when dragged.
+- Cancelling the bubble consent no longer leaves "Arm the bubble" switched on.
+
 ## [0.1.0] — 2027-01-01 (first public release)
 
 ### Changed

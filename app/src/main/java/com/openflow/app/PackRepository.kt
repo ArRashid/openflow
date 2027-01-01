@@ -36,6 +36,14 @@ class PackRepository(private val context: Context) {
         private set
     val downloading: Boolean get() = download?.isActive == true
 
+    /** The pack being downloaded ([LID] for language detection); null for a download by address. */
+    var downloadingId: String? = null
+        private set
+
+    /** Share of the current file that has arrived, or null while unknown. */
+    var fraction: Float? = null
+        private set
+
     /** Set by the packs screen while it is visible. */
     var onChange: (() -> Unit)? = null
 
@@ -56,6 +64,7 @@ class PackRepository(private val context: Context) {
     fun downloadLid() {
         val lid = catalog.lid ?: return
         download?.cancel()
+        begin(LID)
         download = scope.launch {
             val result = models.downloadLid(lid, dir)
             status = if (result is ModelManager.DownloadResult.Success) {
@@ -63,8 +72,17 @@ class PackRepository(private val context: Context) {
             } else {
                 context.getString(R.string.packs_download_failed, (result as? ModelManager.DownloadResult.Failed)?.reason ?: "")
             }
+            download = null
+            downloadingId = null
             onChange?.invoke()
         }
+        onChange?.invoke()
+    }
+
+    private fun begin(id: String?) {
+        downloadingId = id
+        fraction = null
+        status = context.getString(R.string.packs_starting)
     }
 
     fun installed(): List<String> = models.installedPacks(dir)
@@ -105,7 +123,7 @@ class PackRepository(private val context: Context) {
 
     fun download(pack: ModelManager.Pack) {
         if (downloading) return
-        status = context.getString(R.string.packs_starting)
+        begin(pack.id)
         download = scope.launch {
             var lastShown = -1L
             val result = models.downloadPack(pack, dir) { file, done, total ->
@@ -120,6 +138,7 @@ class PackRepository(private val context: Context) {
                     context.getString(R.string.packs_failed, result.reason)
             }
             download = null
+            downloadingId = null
             onChange?.invoke()
         }
         onChange?.invoke()
@@ -136,7 +155,7 @@ class PackRepository(private val context: Context) {
             onDone(ModelManager.ImportResult.Rejected(context.getString(R.string.packs_url_invalid)))
             return
         }
-        status = context.getString(R.string.packs_starting)
+        begin(null)
         download = scope.launch {
             var lastShown = -1L
             val downloaded = models.downloadUrl(url, dir, catalog, allowUnknown) { file, done, total ->
@@ -163,6 +182,7 @@ class PackRepository(private val context: Context) {
         main.post {
             if (downloading) {
                 status = text
+                fraction = if (total > done) done.toFloat() / total else null
                 onChange?.invoke()
             }
         }
@@ -171,6 +191,7 @@ class PackRepository(private val context: Context) {
     fun cancelDownload() {
         download?.cancel()
         download = null
+        downloadingId = null
         status = ""
         onChange?.invoke()
     }
@@ -211,8 +232,9 @@ class PackRepository(private val context: Context) {
         }
     }
 
-    private companion object {
-        val TUNED = listOf("en", "hi")
-        const val PROGRESS_STEP = 512 * 1024L
+    companion object {
+        const val LID = "lid"
+        private val TUNED = listOf("en", "hi")
+        private const val PROGRESS_STEP = 512 * 1024L
     }
 }

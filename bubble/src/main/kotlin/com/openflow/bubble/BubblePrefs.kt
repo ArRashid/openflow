@@ -22,7 +22,9 @@ object BubblePrefs {
     }
 
     fun overlayX(context: Context) = prefs(context).getInt("overlayX", 0)
-    fun overlayY(context: Context) = prefs(context).getInt("overlayY", 0)
+    // The default keeps a new bubble clear of the status bar, which would take its taps.
+    fun overlayY(context: Context) =
+        prefs(context).getInt("overlayY", (96 * context.resources.displayMetrics.density).toInt())
     fun setOverlayPosition(context: Context, x: Int, y: Int) {
         prefs(context).edit().putInt("overlayX", x).putInt("overlayY", y).apply()
     }

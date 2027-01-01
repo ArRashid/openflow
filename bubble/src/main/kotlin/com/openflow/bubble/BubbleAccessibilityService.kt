@@ -8,13 +8,16 @@ import android.accessibilityservice.InputMethod
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.pm.PackageManager
+import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.ContextThemeWrapper
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.openflow.dictation.DictationController
+import com.openflow.ui.R as UiR
 import com.openflow.dictation.DictationState
 import com.openflow.dictation.Polisher
 import com.openflow.dictation.SpeechPreview
@@ -148,14 +151,16 @@ class BubbleAccessibilityService : AccessibilityService() {
             render()
             return
         }
-        val view = BubbleOverlayView(this, onTap = { onBubbleTap() }, onDrag = { x, y -> moveOverlay(x, y) })
+        val themed = ContextThemeWrapper(this, UiR.style.Theme_OpenFlow)
+        val view = BubbleOverlayView(themed, onTap = { onBubbleTap() }, onDrag = { dx, dy -> moveOverlay(dx, dy) })
         view.setOnLongClickListener { copyHeld(); true }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            0,
+            // Never take focus: the text field would lose it, which hides the bubble again.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT,
         ).also {
             it.gravity = android.view.Gravity.TOP or android.view.Gravity.END
             it.x = BubblePrefs.overlayX(this@BubbleAccessibilityService)
@@ -183,16 +188,17 @@ class BubbleAccessibilityService : AccessibilityService() {
         overlayParams = null
     }
 
-    private fun moveOverlay(x: Int, y: Int) {
+    private fun moveOverlay(dx: Int, dy: Int) {
         val params = overlayParams ?: return
-        params.x = x
-        params.y = y
+        // x counts from the right edge, because the bubble is anchored there.
+        params.x -= dx
+        params.y += dy
         try {
             windowManager.updateViewLayout(overlay!!, params)
         } catch (e: Exception) {
             // Layout update raced with a hide; the next show re-reads position.
         }
-        BubblePrefs.setOverlayPosition(this, x, y)
+        BubblePrefs.setOverlayPosition(this, params.x, params.y)
     }
 
     // --- dictation ---

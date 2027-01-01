@@ -3,14 +3,19 @@ package com.openflow.ime
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
 import com.openflow.dictation.DictationController
+import com.openflow.ui.R as UiR
 import com.openflow.dictation.DictationState
 import com.openflow.dictation.Polisher
 import com.openflow.dictation.SinkResult
@@ -53,7 +58,7 @@ class OpenFlowImeService : InputMethodService() {
     // --- lifecycle ---
 
     override fun onCreateInputView(): View {
-        val view = KeyboardPanel(this, actions)
+        val view = KeyboardPanel(ContextThemeWrapper(this, UiR.style.Theme_OpenFlow), actions)
         panel = view
         render()
         return view.root
@@ -75,7 +80,17 @@ class OpenFlowImeService : InputMethodService() {
         super.onStartInputView(info, restarting)
         // A new input view otherwise misses the navigation bar inset until its next layout.
         panel?.root?.post { panel?.root?.requestApplyInsets() }
+        matchNavigationBar()
         render()
+    }
+
+    /** Dark icons on the light keyboard, light icons on the dark one. */
+    private fun matchNavigationBar() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.window?.insetsController?.setSystemBarsAppearance(if (night) 0 else light, light)
     }
 
     override fun onFinishInput() {

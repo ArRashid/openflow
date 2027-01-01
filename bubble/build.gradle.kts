@@ -12,6 +12,7 @@ android {
 
 dependencies {
     api(project(":dictation"))
+    implementation(project(":ui"))
     testImplementation(libs.junitJupiter)
     testRuntimeOnly(libs.junitPlatformLauncher)
 }

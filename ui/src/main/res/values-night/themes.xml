@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OpenFlow" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/of_primary</item>
+        <item name="android:colorAccent">@color/of_primary</item>
+        <item name="android:colorControlActivated">@color/of_primary</item>
+        <item name="android:colorBackground">@color/of_bg</item>
+        <item name="android:windowBackground">@color/of_bg</item>
+        <item name="android:textColorPrimary">@color/of_text</item>
+        <item name="android:textColorSecondary">@color/of_text_secondary</item>
+        <item name="android:statusBarColor">@color/of_bg</item>
+        <item name="android:navigationBarColor">@color/of_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

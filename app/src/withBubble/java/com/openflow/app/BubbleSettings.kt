@@ -11,9 +11,11 @@ import com.openflow.bubble.BubblePrefs
 
 fun SettingsActivity.bubbleSection() {
     heading(getString(R.string.bubble_settings))
-    text(getString(R.string.bubble_arm_help))
-    toggle(R.string.bubble_arm, BubblePrefs.armed(this)) { armBubble(it) }
-    button(R.string.bubble_accessibility) { openAccessibilitySettings() }
+    card(top = 8) {
+        text(getString(R.string.bubble_arm_help))
+        toggle(R.string.bubble_arm, BubblePrefs.armed(this)) { armBubble(it) }
+        row(getString(R.string.bubble_accessibility)) { openAccessibilitySettings() }
+    }
 }
 
 private fun SettingsActivity.armBubble(on: Boolean) {
@@ -32,6 +34,8 @@ private fun SettingsActivity.armBubble(on: Boolean) {
                 BubblePrefs.setConsented(this)
                 startBubble()
             }
+            // Cancel, Back or a tap outside must not leave the switch showing "on".
+            .setOnDismissListener { redraw() }
             .show()
         return
     }

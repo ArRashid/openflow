@@ -17,9 +17,11 @@
     <string name="entry">%1$s → %2$s</string>
 
     <string name="home_intro">Speak into any app. Your voice is recognised on this phone and never uploaded. Finish these four steps once.</string>
-    <string name="home_ready">Ready. In any app, switch to the OpenFlow keyboard and tap Speak.</string>
-    <string name="step_done">✓ %1$d. %2$s</string>
-    <string name="step_todo">%1$d. %2$s</string>
+    <string name="home_ready">Ready. In any app, switch to the OpenFlow keyboard and tap the microphone.</string>
+    <string name="step_done">Done: %1$s</string>
+    <string name="setup_progress">Setup: %1$d of %2$d done</string>
+    <string name="ready_title">Ready to dictate</string>
+    <string name="back">Back</string>
     <string name="step_mic">Allow the microphone</string>
     <string name="step_mic_action">Allow microphone</string>
     <string name="step_pack">Download a language</string>
@@ -28,15 +30,20 @@
     <string name="step_enable_action">Open keyboard settings</string>
     <string name="step_select">Switch to OpenFlow</string>
     <string name="step_select_action">Choose keyboard</string>
-    <string name="mic_denied">Dictation needs the microphone. It opens only when you tap Speak.</string>
+    <string name="mic_denied">Dictation needs the microphone. It opens only when you tap the microphone.</string>
     <string name="practice">Try it here</string>
-    <string name="practice_hint">Tap here, then tap Speak</string>
+    <string name="practice_hint">Tap here, then tap the microphone</string>
 
     <string name="packs_intro">Packs are downloaded once from Hugging Face, checked, and then work offline.</string>
-    <string name="packs_download">Download (%1$d MB)</string>
+    <string name="packs_size">%1$d MB</string>
+    <string name="packs_download_named">Download %1$s, %2$d MB</string>
+    <string name="packs_available">Available</string>
+    <string name="packs_advanced">Advanced</string>
+    <string name="packs_advanced_show">Add a voice file by address or from storage</string>
+    <string name="packs_advanced_hide">Hide</string>
     <string name="packs_lid">Language detection</string>
     <string name="packs_lid_installed">Language detection: installed</string>
-    <string name="packs_untuned"> (untuned)</string>
+    <string name="packs_untuned">%1$s · untuned</string>
     <string name="packs_installed">Installed</string>
     <string name="packs_starting">Starting download…</string>
     <string name="packs_progress">%1$s: %2$.1f of %3$.1f MB</string>
@@ -62,7 +69,9 @@
     <string name="error_no_pack">no language pack is installed</string>
     <string name="error_engine_busy">another dictation is still running</string>
 
-    <string name="settings_language">Dictation language: %1$s</string>
+    <string name="settings_language">Dictation language</string>
+    <string name="settings_dictation">Dictation</string>
+    <string name="settings_summary">Languages, cleanup, history and more</string>
     <string name="settings_cleanup">Cleanup (works offline)</string>
     <string name="settings_commands">Spoken “new line” and “new paragraph”</string>
     <string name="settings_fillers">Remove “um” and “uh”</string>
@@ -71,6 +80,9 @@
     <string name="settings_more">More</string>
 
     <string name="dictionary_help">When the recogniser writes the first word, OpenFlow types the second instead.</string>
+    <string name="dictionary_empty">No words yet.</string>
+    <string name="snippets_empty">No snippets yet.</string>
+    <string name="history_empty">No history.</string>
     <string name="dictionary_spoken">Heard as</string>
     <string name="dictionary_written">Write as</string>
     <string name="snippets_help">Say a short phrase and OpenFlow types the saved text.</string>
@@ -89,7 +101,7 @@
     <string name="polish_model">Model name</string>
     <string name="polish_key">API key</string>
     <string name="polish_key_saved">API key saved. Leave blank to keep it.</string>
-    <string name="polish_tone">Tone: %1$s</string>
+    <string name="polish_tone">Tone</string>
     <string-array name="polish_tones">
         <item>Light</item>
         <item>Formal</item>

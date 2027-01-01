@@ -59,6 +59,7 @@ dependencies {
     implementation(project(":llm"))
     implementation(project(":data"))
     implementation(project(":ime"))
+    implementation(project(":ui"))
     add("withBubbleImplementation", project(":bubble"))
     implementation(libs.kotlinxCoroutinesAndroid)
 }
