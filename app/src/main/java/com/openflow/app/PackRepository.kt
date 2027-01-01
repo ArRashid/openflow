@@ -73,17 +73,6 @@ class PackRepository(private val context: Context) {
     fun catalogLanguages(): List<String> =
         catalog.packs.flatMap { it.languages }.distinct()
 
-    /**
-     * Downloads any voice file directly from [url]. Known hashes install under the published
-     * name; anything else returns [ModelManager.ImportResult.Unknown] unless [allowUnknown].
-     */
-    suspend fun downloadUrl(url: String, allowUnknown: Boolean): ModelManager.ImportResult =
-        withContext(Dispatchers.IO) {
-            val result = models.downloadUrl(url, dir, catalog, allowUnknown)
-            if (result is ModelManager.ImportResult.Installed) register(result.file)
-            result
-        }
-
     /** Blocking. */
     fun load(packId: String): TinyAsrEngine {
         val engine = TinyAsrEngine()
@@ -103,15 +92,7 @@ class PackRepository(private val context: Context) {
             val result = models.downloadPack(pack, dir) { file, done, total ->
                 if (done / PROGRESS_STEP != lastShown) {
                     lastShown = done / PROGRESS_STEP
-                    val text = context.getString(
-                        R.string.packs_progress, file, done / 1_000_000.0, total / 1_000_000.0,
-                    )
-                    main.post {
-                        if (downloading) {
-                            status = text
-                            onChange?.invoke()
-                        }
-                    }
+                    showProgress(file, done, total)
                 }
             }
             status = when (result) {
@@ -123,6 +104,49 @@ class PackRepository(private val context: Context) {
             onChange?.invoke()
         }
         onChange?.invoke()
+    }
+
+    /**
+     * Downloads a voice file from an https [url], with the same progress and cancel as a pack.
+     * [onDone] gets [ModelManager.ImportResult.Unknown] for a file outside the catalog unless
+     * [allowUnknown]. It is not called when the download is cancelled.
+     */
+    fun downloadUrl(url: String, allowUnknown: Boolean, onDone: (ModelManager.ImportResult) -> Unit) {
+        if (downloading) return
+        if (!url.startsWith("https://")) { // P8
+            onDone(ModelManager.ImportResult.Rejected(context.getString(R.string.packs_url_invalid)))
+            return
+        }
+        status = context.getString(R.string.packs_starting)
+        download = scope.launch {
+            var lastShown = -1L
+            val downloaded = models.downloadUrl(url, dir, catalog, allowUnknown) { file, done, total ->
+                if (done / PROGRESS_STEP != lastShown) {
+                    lastShown = done / PROGRESS_STEP
+                    // The server may not send a length.
+                    showProgress(file, done, total.coerceAtLeast(done))
+                }
+            }
+            val result = if (downloaded is ModelManager.ImportResult.Installed) {
+                withContext(Dispatchers.IO) { register(downloaded.file) }
+            } else {
+                downloaded
+            }
+            status = ""
+            download = null
+            onDone(result)
+        }
+        onChange?.invoke()
+    }
+
+    private fun showProgress(file: String, done: Long, total: Long) {
+        val text = context.getString(R.string.packs_progress, file, done / 1_000_000.0, total / 1_000_000.0)
+        main.post {
+            if (downloading) {
+                status = text
+                onChange?.invoke()
+            }
+        }
     }
 
     fun cancelDownload() {

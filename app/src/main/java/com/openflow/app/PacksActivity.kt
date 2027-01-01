@@ -7,6 +7,7 @@ import com.openflow.data.ModelManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /** Download, import and delete language packs — one language at a time. */
@@ -16,10 +17,21 @@ class PacksActivity : ScreenActivity() {
 
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var note: String? = null
+    private var address = ""
 
     override fun onResume() {
         super.onResume()
         app.packs.onChange = { redraw() }
+    }
+
+    override fun onPause() {
+        app.packs.onChange = null
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     override fun build() {
@@ -45,6 +57,7 @@ class PacksActivity : ScreenActivity() {
                     text(displayName(language))
                     button(
                         getString(R.string.packs_download, (pack.asrFile.sizeBytes + pack.vadFile.sizeBytes) / 1_000_000),
+                        enabled = !repo.downloading,
                     ) { repo.download(pack) }
                 }
             }
@@ -61,34 +74,20 @@ class PacksActivity : ScreenActivity() {
 
         heading(getString(R.string.packs_url_title))
         text(getString(R.string.packs_url_help))
-        val urlField = field(R.string.packs_url_hint)
-        button(R.string.packs_download_url) {
-            val value = urlField.text.toString().trim()
-            if (!value.startsWith("http://") && !value.startsWith("https://")) {
-                note = getString(R.string.packs_url_invalid)
-                redraw()
-            } else {
-                scope.launch {
-                    when (val result = repo.downloadUrl(value, allowUnknown = false)) {
-                        is ModelManager.ImportResult.Installed ->
-                            note = getString(R.string.packs_imported, result.file.name)
-                        is ModelManager.ImportResult.Rejected ->
-                            note = getString(R.string.packs_failed, result.reason)
-                        ModelManager.ImportResult.Unknown -> warnUnknown(value)
-                    }
-                    redraw()
-                }
-            }
+        val urlField = field(R.string.packs_url_hint, address)
+        button(R.string.packs_download_url, enabled = !repo.downloading) {
+            address = urlField.text.toString().trim()
+            downloadFrom(address, allowUnknown = false)
         }
 
         heading(getString(R.string.packs_import_title))
         text(getString(R.string.packs_import_help))
         button(R.string.packs_import) {
-            startActivity(
+            startActivityForResult(
                 Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .setType("*/*")
-                    .addCategory(Intent.CATEGORY_OPENABLE)
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false),
+                    .addCategory(Intent.CATEGORY_OPENABLE),
+                PICK,
             )
         }
     }
@@ -96,18 +95,35 @@ class PacksActivity : ScreenActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != PICK || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
+        importFrom(uri, allowUnknown = false)
+    }
+
+    private fun importFrom(uri: Uri, allowUnknown: Boolean) {
+        note = getString(R.string.packs_importing)
+        redraw()
         scope.launch {
-            note = getString(R.string.packs_importing)
-            redraw()
-            when (val result = app.packs.import(uri, allowUnknown = false)) {
-                is ModelManager.ImportResult.Installed ->
-                    note = getString(R.string.packs_imported, result.file.name)
-                is ModelManager.ImportResult.Rejected ->
-                    note = getString(R.string.packs_failed, result.reason)
-                ModelManager.ImportResult.Unknown -> warnUnknown(uri.toString())
-            }
-            redraw()
+            val result = runCatching { app.packs.import(uri, allowUnknown) }
+                .getOrElse { ModelManager.ImportResult.Rejected(it.message.orEmpty()) }
+            show(result) { importFrom(uri, allowUnknown = true) }
         }
+    }
+
+    private fun downloadFrom(url: String, allowUnknown: Boolean) {
+        app.packs.downloadUrl(url, allowUnknown) { result ->
+            show(result) { downloadFrom(url, allowUnknown = true) }
+        }
+    }
+
+    private fun show(result: ModelManager.ImportResult, accept: () -> Unit) {
+        // The download can finish after the user has left this screen.
+        if (isFinishing || isDestroyed) return
+        note = when (result) {
+            is ModelManager.ImportResult.Installed -> getString(R.string.packs_imported, result.file.name)
+            is ModelManager.ImportResult.Rejected -> getString(R.string.packs_failed, result.reason)
+            ModelManager.ImportResult.Unknown -> null
+        }
+        redraw()
+        if (result == ModelManager.ImportResult.Unknown) warnUnknown(accept)
     }
 
     private fun confirmDelete(packId: String) {
@@ -115,6 +131,7 @@ class PacksActivity : ScreenActivity() {
             .setMessage(getString(R.string.packs_delete_confirm_named, packId))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
+                app.releaseIfIdle()
                 val result = app.packs.delete(packId)
                 note = if (result.isSuccess) getString(R.string.delete_named, packId)
                 else getString(R.string.packs_failed, result.exceptionOrNull()?.message ?: "")
@@ -123,28 +140,13 @@ class PacksActivity : ScreenActivity() {
             .show()
     }
 
-    private fun warnUnknown(source: String) {
+    /** P9: a file we cannot verify installs only after an explicit warning. */
+    private fun warnUnknown(accept: () -> Unit) {
         AlertDialog.Builder(this)
             .setTitle(R.string.packs_unknown_title)
             .setMessage(R.string.packs_unknown_message)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.packs_unknown_accept) { _, _ ->
-                scope.launch {
-                    val result = if (source.startsWith("http")) {
-                        app.packs.downloadUrl(source, allowUnknown = true)
-                    } else {
-                        app.packs.import(Uri.parse(source), allowUnknown = true)
-                    }
-                    note = when (result) {
-                        is ModelManager.ImportResult.Installed ->
-                            getString(R.string.packs_imported, result.file.name)
-                        is ModelManager.ImportResult.Rejected ->
-                            getString(R.string.packs_failed, result.reason)
-                        ModelManager.ImportResult.Unknown -> getString(R.string.packs_unknown_title)
-                    }
-                    redraw()
-                }
-            }
+            .setPositiveButton(R.string.packs_unknown_accept) { _, _ -> accept() }
             .show()
     }
 

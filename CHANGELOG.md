@@ -2,6 +2,12 @@
 
 All notable changes to OpenFlow are documented here. The format is based on Keep a Changelog.
 
+## [Unreleased]
+
+### Added
+- Bengali voice pack; language packs are listed one language at a time.
+- Download a voice file from a pasted https address.
+
 ## [0.0.0] — 2026-12-31 (Phase 0.1 scaffold)
 
 ### Added
