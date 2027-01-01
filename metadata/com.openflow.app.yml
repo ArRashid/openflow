@@ -1,0 +1,19 @@
+name: OpenFlow
+source: https://github.com/openflow/openflow
+license: Apache-2.0
+web: https://github.com/openflow/openflow
+categories:
+  - Utilities
+tags:
+  - dictation
+  - offline
+  - speech-to-text
+description: |
+  Offline voice dictation for Android. The recogniser runs on-device after a
+  one-time, SHA-256-checked download from Hugging Face, so dictation works
+  with no network, no account and no tracking.
+maintainer: OpenFlow maintainers
+builds:
+  - versionName: 0.0.0
+    versionCode: 1
+    output: app/build/outputs/apk/withBubble/release/app-withBubble-release.apk

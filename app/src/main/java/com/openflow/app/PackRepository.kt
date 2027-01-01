@@ -48,6 +48,25 @@ class PackRepository(private val context: Context) {
 
     private val vadReady: Boolean get() = models.vadFile(dir).length() > 0
 
+    val lidReady: Boolean get() = models.lidFile(dir).length() > 0
+
+    fun isTuned(language: String): Boolean = language in TUNED
+
+    /** Downloads the shared tinylid detection model once (Phase 5.1). */
+    fun downloadLid() {
+        val lid = catalog.lid ?: return
+        download?.cancel()
+        download = scope.launch {
+            val result = models.downloadLid(lid, dir)
+            status = if (result is ModelManager.DownloadResult.Success) {
+                context.getString(R.string.packs_lid_installed)
+            } else {
+                context.getString(R.string.packs_download_failed, (result as? ModelManager.DownloadResult.Failed)?.reason ?: "")
+            }
+            onChange?.invoke()
+        }
+    }
+
     fun installed(): List<String> = models.installedPacks(dir)
 
     fun languagesOf(packId: String): List<String> =

@@ -44,7 +44,7 @@ class ModelManager(
         val vadFile: PackFile
     )
 
-    data class Catalog(val revision: Revision, val packs: List<Pack>)
+    data class Catalog(val revision: Revision, val packs: List<Pack>, val lid: PackFile? = null)
 
     sealed interface DownloadResult {
         data class Success(val installedPath: File) : DownloadResult
@@ -83,7 +83,8 @@ class ModelManager(
                 parsePack(packsArray.getJSONObject(i))
             }
             
-            catalogCache = Catalog(Revision(revisionHash), packs)
+            val lid = if (json.has("lid")) parsePackFile(json.getJSONObject("lid")) else null
+            catalogCache = Catalog(Revision(revisionHash), packs, lid)
             Result.success(catalogCache!!)
         } catch (e: Exception) {
             Result.failure(e)
@@ -272,6 +273,24 @@ class ModelManager(
     }
 
     fun vadFile(dir: File): File = File(dir, VAD_NAME)
+
+    fun lidFile(dir: File): File = File(dir, LID_NAME)
+
+    /** Downloads the shared tinylid detection model once, like the VAD. */
+    suspend fun downloadLid(lid: PackFile, targetDir: File): DownloadResult = withContext(Dispatchers.IO) {
+        try {
+            if (!targetDir.exists() && !targetDir.mkdirs()) {
+                throw DownloadFailure(DownloadResult.ErrorType.STORAGE_FULL, "cannot create directory $targetDir")
+            }
+            DownloadResult.Success(installPackFile(lid, targetDir) { _, _, _ -> })
+        } catch (failure: DownloadFailure) {
+            DownloadResult.Failed(failure.message ?: "download failed", failure.errorType)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            DownloadResult.Failed(error.message ?: "download failed", DownloadResult.ErrorType.UNKNOWN)
+        }
+    }
 
     fun modelFile(dir: File, packId: String): File = File(dir, "$packId.tzf")
 
@@ -488,6 +507,7 @@ class ModelManager(
     fun isPackActive(packId: String): Boolean = activePacks.contains(packId)
 
     private companion object {
+        const val LID_NAME = "tinylid.bin"
         const val VAD_NAME = "silero_vad.onnx"
         const val MAX_IMPORT_BYTES = 200L * 1024 * 1024
         val TEMP_SUFFIXES = listOf(".download", ".unpacked")

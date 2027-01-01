@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import com.openflow.asr.DetectionPolicy
+import com.openflow.asr.TinylidDetector
 import com.openflow.asr.TinyAsrEngine
 import com.openflow.asr.TinyAsrSpeechEngine
 import com.openflow.data.KeyVault
@@ -40,6 +42,7 @@ class OpenFlowApp : Application(), ImeHost {
     private var enginePack: String? = null
     private var engineUsers = 0
     private val idleRelease = Runnable { releaseIfIdle() }
+    private var detector: TinylidDetector? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -85,6 +88,26 @@ class OpenFlowApp : Application(), ImeHost {
         } finally {
             engineLock.unlock()
         }
+    }
+
+    /**
+     * Phase 5.1: detect among installed languages over 16 kHz mono PCM.
+     * Returns the user's default language when detection is unavailable, the
+     * audio is silent, or confidence is low — never throws into dictation flow.
+     */
+    fun detectLanguage(pcm: FloatArray): String {
+        val candidates = packs.languages()
+        if (!settings.detectLanguage || !packs.lidReady || candidates.isEmpty()) return settings.language
+        return runCatching {
+            if (detector == null) {
+                val d = TinylidDetector()
+                d.load(packs.models.lidFile(packs.dir).path, packs.models.vadFile(packs.dir).path)
+                    .onFailure { d.close(); return settings.language }
+                detector = d
+            }
+            val found = detector!!.detect(pcm, candidates).getOrNull()
+            DetectionPolicy.choose(found, candidates, settings.language)
+        }.getOrElse { settings.language }
     }
 
     private fun closeEngine() {

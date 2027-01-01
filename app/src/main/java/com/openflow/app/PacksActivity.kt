@@ -43,6 +43,16 @@ class PacksActivity : ScreenActivity() {
         if (repo.status.isNotBlank()) text(repo.status)
         note?.let { text(it); note = null }
 
+        // Language detection model (tinylid), downloaded once and shared (Phase 5.1).
+        if (!repo.lidReady && repo.catalog.lid != null) {
+            text(getString(R.string.packs_lid))
+            button(
+                getString(R.string.packs_download, repo.catalog.lid!!.sizeBytes / 1_000_000),
+                enabled = !repo.downloading,
+            ) { repo.downloadLid() }
+        }
+        if (repo.lidReady) text(getString(R.string.packs_lid_installed))
+
         // One row per language, in catalog order. Downloading a language downloads only the
         // voice file that contains it, so a user who wants one language never gets a bundle.
         for (language in repo.catalogLanguages()) {
@@ -54,7 +64,7 @@ class PacksActivity : ScreenActivity() {
             } else {
                 val pack = repo.packForLanguage(language)
                 if (pack != null) {
-                    text(displayName(language))
+                    text(displayName(language) + if (repo.isTuned(language)) "" else getString(R.string.packs_untuned))
                     button(
                         getString(R.string.packs_download, (pack.asrFile.sizeBytes + pack.vadFile.sizeBytes) / 1_000_000),
                         enabled = !repo.downloading,

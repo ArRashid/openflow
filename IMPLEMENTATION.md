@@ -68,8 +68,8 @@ The agent updates this table at the end of each step. Allowed states: `todo`, `d
 | 3.3 Fallback and evaluation | needs human | 4 s limit and output checks, unit tested. Emulator: unreachable provider still inserted the offline text once. **Open:** 40-case evaluation with a real provider and key. |
 | 4.1 Bubble spike | needs human | Agent layers only: `docs/reports/bubble-spike.md` records the four phone questions and method. **Not run:** no phone attached (`adb devices` empty); mic access after 1 hour closed, Android 13+ and 9–12 insertion, 8 h battery. |
 | 4.2 Bubble | doing | `:bubble` built (accessibility service, InputMethod/`ACTION_SET_TEXT` sink, draggable overlay, armed microphone foreground service), consent + arming in Settings, `withBubble`/`noBubble` variants. **Not run on a phone:** insertion in WhatsApp/Gmail/Chrome, restart stays disarmed, service-off mid-dictation. |
-| 5.1 Packs and detection | todo | |
-| 5.2 Release | todo | |
+| 5.1 Packs and detection | needs human | Agent layers done: full 38-pack catalogue at pinned revision `0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239` (sizes + SHA-256 computed by download), shared `tinylid` download + JNI + `TinylidDetector`, detection policy (low confidence → default), untuned labelling, debug `DetectionCheckActivity`. **Not run on a phone:** each pack loads, en/hi detection ≥ 95%, switching packs 20×. |
+| 5.2 Release | needs human | Agent layers done: release build (R8, `useLegacyPackaging = false`, env signing), `app/proguard-rules.pro` JNI rules, licence list, `docs/privacy-policy.md`, `docs/store-listing.md`, F-Droid metadata. `zipalign -c -P 16 4` passes on both unsigned release APKs. **Human gate:** signing key, store declarations, publishing — never agent-run. **Not run on a phone:** device tests on the release build, offline/log checks, upgrade from previous build. |
 
 ## 👤 How the agent works
 

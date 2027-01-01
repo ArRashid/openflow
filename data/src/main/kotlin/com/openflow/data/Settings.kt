@@ -46,6 +46,11 @@ class Settings(context: Context) {
         get() = prefs.getString("polishTone", "light") ?: "light"
         set(v) = prefs.edit().putString("polishTone", v).apply()
 
+    /** Phase 5.1: optional tinylid detection among installed languages; off by default. */
+    var detectLanguage: Boolean
+        get() = prefs.getBoolean("detectLanguage", false)
+        set(v) = prefs.edit().putBoolean("detectLanguage", v).apply()
+
     /** The exact address the user agreed to send text to; any change asks again (P5). */
     var polishConsentUrl: String
         get() = prefs.getString("polishConsentUrl", "") ?: ""

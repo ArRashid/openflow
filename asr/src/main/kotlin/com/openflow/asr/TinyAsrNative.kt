@@ -57,4 +57,19 @@ object TinyAsrNative {
 
     // free the models handle — only after all sessions are freed
     external fun shimFree(models: Long)
+
+    // ---------- tinylid (language detection) ----------
+    // Load from in-memory bytes (tinylid_load copies them); 0 on failure.
+    external fun shimLidLoad(bytes: ByteArray): Long
+
+    // Set the shared Silero VAD bytes on a loaded tinylid model; 0 ok, -1 error.
+    external fun shimLidSetVad(model: Long, vadBytes: ByteArray): Int
+
+    // Detect among comma-separated candidates over 16 kHz mono float PCM.
+    // Returns UTF-8 JSON {"lang":..., "p":...}, or an empty array when there is
+    // no speech / no candidate is known.
+    external fun shimLidDetect(model: Long, pcm: FloatArray, sampleRate: Int, candidates: ByteArray): ByteArray
+
+    // Free a tinylid model handle.
+    external fun shimLidFree(model: Long)
 }

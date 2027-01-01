@@ -22,7 +22,44 @@ import kotlin.test.assertTrue
  */
 @OptIn(kotlin.test.ExperimentalKotlinTestApi::class)
 class ModelManagerTest {
-    
+
+    @Test
+    fun `parseCatalog reads shared lid entry`() {
+        val manager = ModelManager()
+        val json = """
+{
+  "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+  "lid": {"url": "https://example/models/tinylid.bin.gz", "sizeBytes": 3877996, "sha256": "abc"},
+  "packs": [
+    {"id": "en-ru-uk", "languages": ["en", "ru", "uk"],
+     "asr": {"url": "https://example/en-ru-uk.tzf.gz", "sizeBytes": 1, "sha256": "x"},
+     "vad": {"url": "https://example/silero_vad.onnx.gz", "sizeBytes": 1, "sha256": "y"}}
+  ]
+}
+""".trimIndent()
+        val catalog = runBlocking { manager.parseCatalog(json).getOrThrow() }
+        assertNotNull(catalog.lid)
+        assertEquals("https://example/models/tinylid.bin.gz", catalog.lid!!.url)
+        assertEquals(3877996L, catalog.lid!!.sizeBytes)
+        assertEquals(1, catalog.packs.size)
+    }
+
+    @Test
+    fun `parseCatalog without lid yields null lid`() {
+        val manager = ModelManager()
+        val json = """
+{
+  "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+  "packs": [
+    {"id": "bn", "languages": ["bn"],
+     "asr": {"url": "https://example/bn.tzf.gz", "sizeBytes": 1, "sha256": "x"},
+     "vad": {"url": "https://example/silero_vad.onnx.gz", "sizeBytes": 1, "sha256": "y"}}
+  ]
+}
+""".trimIndent()
+        assertEquals(null, runBlocking { manager.parseCatalog(json).getOrThrow().lid })
+    }
+
     @Test
     fun `catalog has expected structure with revision and packs`() {
         val catalogJson = """

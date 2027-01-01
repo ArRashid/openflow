@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "tinyasr.h"
+#include "tinylid.h"
 
 // ---------- helpers ----------
 
@@ -185,5 +186,60 @@ void Java_com_openflow_asr_TinyAsrNative_shimFree(JNIEnv*, jobject, jlong models
     if (models != 0) {
         tinyasr_free((tinyasr_models*) (uintptr_t) models);
     }
+}
+
+// ---------- tinylid (language detection, Phase 5) ----------
+// Model bytes come as jbyteArray; the model copies them, so the caller may free
+// its buffer afterwards. detect returns UTF-8 JSON {"lang":"en","p":0.92};
+// an empty result means no speech / no candidate known, an error fills sErr.
+
+static std::vector<uint8_t> jbyteArrayToBytes(JNIEnv* env, jbyteArray jarr) {
+    const auto len = (size_t) env->GetArrayLength(jarr);
+    std::vector<uint8_t> bytes(len);
+    if (len > 0) env->GetByteArrayRegion(jarr, 0, (jsize) len, reinterpret_cast<jbyte*>(bytes.data()));
+    return bytes;
+}
+
+jlong Java_com_openflow_asr_TinyAsrNative_shimLidLoad(JNIEnv* env, jobject, jbyteArray jbytes) {
+    const auto bytes = jbyteArrayToBytes(env, jbytes);
+    TinylidModel* m = tinylid_load(bytes.data(), bytes.size());
+    if (m == nullptr) setErr("tinylid_load failed");
+    return m ? (jlong) (uintptr_t) m : 0L;
+}
+
+jint Java_com_openflow_asr_TinyAsrNative_shimLidSetVad(JNIEnv* env, jobject, jlong model, jbyteArray jvad) {
+    const auto vad = jbyteArrayToBytes(env, jvad);
+    if (tinylid_set_vad((TinylidModel*) (uintptr_t) model, vad.data(), vad.size()) != 0) {
+        setErr("tinylid_set_vad failed");
+        return -1;
+    }
+    return 0;
+}
+
+jbyteArray Java_com_openflow_asr_TinyAsrNative_shimLidDetect(JNIEnv* env, jobject, jlong model,
+                                                            jfloatArray jpcm, jint sampleRate, jbyteArray jcandidates) {
+    const auto len = (size_t) env->GetArrayLength(jpcm);
+    std::vector<float> pcm(len);
+    float* src = env->GetFloatArrayElements(jpcm, nullptr);
+    if (src != nullptr) {
+        std::memcpy(pcm.data(), src, len * sizeof(float));
+        env->ReleaseFloatArrayElements(jpcm, src, JNI_ABORT);
+    }
+    const std::string candidates = jbyteArrayToString(env, jcandidates);
+    char lang[32] = {0};
+    float p = 0.f;
+    const int32_t r = tinylid_detect((const TinylidModel*) (uintptr_t) model, pcm.data(), pcm.size(),
+                                    candidates.c_str(), lang, sizeof(lang), &p);
+    if (r == 1) {
+        const std::string json = std::string("{\"lang\":\"") + lang + "\",\"p\":"
+            + std::to_string(p) + "}";
+        return copyString(env, json.c_str());
+    }
+    if (r < 0) setErr("tinylid_detect failed");
+    return env->NewByteArray(0);
+}
+
+void Java_com_openflow_asr_TinyAsrNative_shimLidFree(JNIEnv*, jobject, jlong model) {
+    if (model != 0) tinylid_free((TinylidModel*) (uintptr_t) model);
 }
 }

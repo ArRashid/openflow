@@ -34,10 +34,14 @@
 
     <string name="packs_intro">Packs are downloaded once from Hugging Face, checked, and then work offline.</string>
     <string name="packs_download">Download (%1$d MB)</string>
+    <string name="packs_lid">Language detection</string>
+    <string name="packs_lid_installed">Language detection: installed</string>
+    <string name="packs_untuned"> (untuned)</string>
     <string name="packs_installed">Installed</string>
     <string name="packs_starting">Starting download…</string>
     <string name="packs_progress">%1$s: %2$.1f of %3$.1f MB</string>
     <string name="packs_failed">Failed: %1$s</string>
+    <string name="packs_download_failed">Download failed: %1$s</string>
     <string name="packs_delete_confirm">Delete this language pack?</string>
     <string name="packs_delete_confirm_named">Delete “%1$s” and the languages in it?</string>
     <string name="packs_url_title">Download a voice file from the internet</string>

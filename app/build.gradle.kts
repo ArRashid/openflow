@@ -14,15 +14,32 @@ android {
         versionName = "0.0.0"
     }
 
-    // Debug suffix only; release is the default (no minify, no shrinkResources)
+    // Debug suffix only. Release shrinks (R8) and may be signed from
+    // OPENFLOW_* environment variables; unsigned when unset (human gate).
     buildTypes {
-        debug {
+        getByName("debug") {
             applicationIdSuffix = ".debug"
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            if (System.getenv("OPENFLOW_KEYSTORE_FILE") != null) {
+                signingConfig = signingConfigs.create("openflow") {
+                    storeFile = File(System.getenv("OPENFLOW_KEYSTORE_FILE"))
+                    storePassword = System.getenv("OPENFLOW_KEYSTORE_PASSWORD")
+                    keyAlias = System.getenv("OPENFLOW_KEY_ALIAS")
+                    keyPassword = System.getenv("OPENFLOW_KEY_PASSWORD")
+                }
+            }
         }
     }
 
     // :bubble is opt-in: the noBubble variant merges no accessibility or
     // microphone foreground service (IMPLEMENTATION 4.2).
+    // Uncompressed, 16 KB zip-aligned .so entries (Phase 5.2).
+    packaging {
+        jniLibs { useLegacyPackaging = false }
+    }
+
     flavorDimensions += "bubble"
     productFlavors {
         create("withBubble") {

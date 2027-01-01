@@ -18,6 +18,14 @@ Silero VAD (MIT)
 Copyright (c) 2020-present Silero Team. Speech-detection model used by
 TinyASR. See third_party/tinyasr/VERIFY.md for the pinned revision.
 
+Kotlin and kotlinx-coroutines (Apache-2.0)
+Copyright (c) 2010-2026 JetBrains s.r.o. Compiled into the app from
+gradle/libs.versions.toml.
+
+org.json (Apache-2.0)
+Copyright (c) 2002-2024 JSON.org contributors. Used for parsing model
+catalogues and JSON responses.
+
 Training data: the TinyASR models were trained primarily on YODAS v3
 (ESPnet, CC BY 3.0, https://huggingface.co/datasets/espnet/yodas3).
 No training data is included or redistributed by this project.
