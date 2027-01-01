@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenFlow: free offline voice typing for Android</title>
+<meta name="description" content="OpenFlow is a free, open source voice typing keyboard for Android. Speech is recognised on the phone. No account, no ads, no tracking.">
+<link rel="canonical" href="https://arrashid.github.io/openflow/">
+<link rel="icon" type="image/png" href="img/icon.png">
+<meta property="og:title" content="OpenFlow: offline voice typing for Android">
+<meta property="og:description" content="Speak in any app. Your voice stays on your phone.">
+<meta property="og:url" content="https://arrashid.github.io/openflow/">
+<meta property="og:image" content="https://arrashid.github.io/openflow/img/icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f141c;color:#eef1f6;font:18px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+a{color:#8ab4f8}
+.wrap{max-width:960px;margin:auto;padding:0 20px}
+header{padding:clamp(48px,9vw,96px) 0 24px}
+header img{width:72px;height:72px}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.15;margin:18px 0 12px}
+h2{font-size:1.6rem;margin:52px 0 14px}
+h3{margin:0 0 4px;font-size:1.1rem}
+.btn{display:inline-block;padding:13px 26px;border-radius:8px;background:#8ab4f8;color:#0f141c;font-weight:700;text-decoration:none;margin:0 10px 10px 0}
+.btn.two{background:#eef1f626;color:#eef1f6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:22px}
+.shots img{width:100%;height:auto;border-radius:10px}
+.note{border-left:3px solid #8ab4f8;padding-left:14px}
+footer{margin-top:64px;padding:26px 0 44px;border-top:1px solid #eef1f629;color:#a9b1bd}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="img/icon.png" width="72" height="72" alt="">
+<h1>Speak in any app. Your voice stays on your phone.</h1>
+<p>OpenFlow is a free, open source voice typing keyboard for Android.</p>
+<a class="btn" href="https://github.com/ArRashid/openflow/releases/latest">Download for Android</a>
+<a class="btn two" href="https://fdroid.link/#https://arrashid.gitlab.io/fdroid/repo?fingerprint=42C225A5E328D3C0A3BC96B7F3B6A9546F1EDDA52587545A4E62D2B981C6D92C">Add to F-Droid</a>
+<a class="btn two" href="https://github.com/ArRashid/openflow">Source code</a>
+<p class="note">Early version: tested on an emulator, not yet proven on real phones. Please <a href="https://github.com/ArRashid/openflow/issues">report</a> what works and what does not.</p>
+</div></header>
+<main class="wrap">
+<h2>What you get</h2>
+<div class="grid">
+<div><h3>Offline recognition</h3>Audio is never uploaded or saved. The network is needed to download a language once.</div>
+<div><h3>38 language packs</h3>78 languages, including English, Hindi and Bengali.</div>
+<div><h3>Cleaner text</h3>Removes filler words and keeps your own names and snippets.</div>
+<div><h3>Optional extras</h3>AI polish with a server you choose, and a floating bubble. Both are off until you turn them on.</div>
+</div>
+<h2>Set it up</h2>
+<ol>
+<li>Install the app and allow the microphone.</li>
+<li>Download a language.</li>
+<li>Turn on the OpenFlow keyboard and switch to it.</li>
+<li>Tap <b>Speak</b>.</li>
+</ol>
+<div class="grid shots">
+<img src="img/3.png" width="720" height="1600" loading="lazy" alt="Four setup steps">
+<img src="img/1.png" width="720" height="1600" loading="lazy" alt="OpenFlow keyboard with the Speak button">
+<img src="img/2.png" width="720" height="1600" loading="lazy" alt="OpenFlow listening">
+</div>
+<h2>Requirements</h2>
+<p>Android 9 or newer, 64-bit. A language pack is about 30 to 38 MB.</p>
+</main>
+<footer><div class="wrap">OpenFlow is free software under the <a href="https://github.com/ArRashid/openflow/blob/main/LICENSE">Apache 2.0</a> licence. Speech recognition by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>. Not affiliated with Wispr Flow or Telegram. <a href="https://github.com/ArRashid/openflow/blob/main/docs/privacy-policy.md">Privacy policy</a>.</div></footer>
+</body>
+</html>
