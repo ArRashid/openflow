@@ -4,7 +4,7 @@
 
 > ⚠️ **Status: usable on the emulator, not yet proven on a phone.** The voice keyboard, setup, language packs, offline cleanup, dictionary, snippets, history and opt-in AI polish are built. Dictation was checked on an emulator with a recorded clip in place of the microphone. Accuracy, speed, real microphone capture and other apps still need a real phone. The floating bubble (Phase 4) and store release (Phase 5) are not built. Per-step detail is in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
-**Try it:** install the debug APK, open OpenFlow, follow the four steps, then speak into the practice field.
+**Try it:** there is no release yet. [Build](#-build) the debug APK, install it, open OpenFlow, follow the four steps, then speak into the practice field.
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
 | Voice keyboard | Switch to it, speak, return to your usual keyboard | 1 |
 | Live preview | Words appear in the keyboard panel as you talk | 1 |
 | Punctuation and capitals | Produced by TinyASR itself | 1 |
-| English, Hindi and Bengali | Tuned and tested; switch with one key | 1 |
+| English, Hindi and Bengali | Launch languages; switch with one key | 1 |
 | Filler removal | Offline rules drop "um" and "uh" | 2 |
 | Personal dictionary | Your names and jargon, spelled your way | 2 |
 | Snippets | Say "my address", get the full text | 2 |
@@ -67,13 +67,13 @@ WER is word error rate (lower is better), as published by TinyASR. We have not m
 ## 🔧 Build
 
 ```bash
-git clone <repo-url>
-cd OpenFlow
+git clone https://github.com/ArRashid/openflow.git
+cd openflow
 ./gradlew lint test build          # Windows: .\gradlew.bat lint test build
 ./gradlew :app:assembleDebug
 ```
 
-Verified on this checkout (this machine, Windows + emulator `nf36`): `./gradlew.bat :app:assembleDebug` all green; fresh install + `adb shell am start` of the debug driver `TinyAsrCheckActivity` produces a fully green logcat run (see IMPLEMENTATION.md for the evidence). `gradlew lint test build` is green on this checkout (local evidence; the CI workflow is YAML-validated locally but has never run on a GitHub runner — no remote, no push). The `:app` launcher activity opens without error.
+Verified on this checkout (this machine, Windows + emulator `nf36`): `./gradlew.bat :app:assembleDebug` all green; fresh install + `adb shell am start` of the debug driver `TinyAsrCheckActivity` produces a fully green logcat run (see IMPLEMENTATION.md for the evidence). `gradlew lint test build` is green on this checkout. The `:app` launcher activity opens without error.
 
 | Tool | Version |
 |---|---|
@@ -103,6 +103,8 @@ Verified on this checkout (this machine, Windows + emulator `nf36`): `./gradlew.
 | [RULES.md](RULES.md) | Coding rules, privacy rules, tests, build order |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Step-by-step build and test plan for AI agents, with progress |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, per phase |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
+| [SECURITY.md](SECURITY.md) | How to report a security problem |
 
 ## ⚖️ Licence and credits
 

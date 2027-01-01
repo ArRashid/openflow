@@ -38,3 +38,9 @@ models/*.bin.gz
 
 # Stray tee'd build logs from local runs
 build_output.txt
+
+# Model files anywhere in the tree
+*.tzf
+*.tzf.gz
+*.onnx
+*.onnx.gz
