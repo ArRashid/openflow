@@ -12,4 +12,10 @@ android {
 
 dependencies {
     api(project(":dictation"))
+    testImplementation(libs.junitJupiter)
+    testRuntimeOnly(libs.junitPlatformLauncher)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

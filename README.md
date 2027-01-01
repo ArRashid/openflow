@@ -2,7 +2,7 @@
 
 > Open-source, offline-first voice dictation for Android: speak in any app and get clean, punctuated text. An alternative to Wispr Flow, powered by [TinyASR](https://github.com/dkaraush/tinyasr).
 
-> ⚠️ **Status: usable on the emulator, not yet proven on a phone.** The voice keyboard, setup, language packs, offline cleanup, dictionary, snippets, history and opt-in AI polish are built. Dictation was checked on an emulator with a recorded clip in place of the microphone. Accuracy, speed, real microphone capture and other apps still need a real phone. The floating bubble (Phase 4) and store release (Phase 5) are not built. Per-step detail is in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+> ⚠️ **Status: usable on the emulator, not yet proven on a phone.** The voice keyboard, setup, language packs, offline cleanup, dictionary, snippets, history and opt-in AI polish are built. Dictation was checked on an emulator with a recorded clip in place of the microphone. Accuracy, speed, real microphone capture and other apps still need a real phone. The floating bubble (Phase 4) is built but not yet proven on a phone, and the store release (Phase 5) is not built. Per-step detail is in [IMPLEMENTATION.md](IMPLEMENTATION.md).
 
 **Try it:** there is no release yet. [Build](#-build) the debug APK, install it, open OpenFlow, follow the four steps, then speak into the practice field.
 

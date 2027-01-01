@@ -104,4 +104,13 @@
     <string name="polish_test_failed">Test failed: %1$s</string>
     <string name="polish_disable">Turn off and remove key</string>
     <string name="polish_removed">AI polish is off and the key is removed.</string>
+
+    <string name="bubble_settings">Floating bubble (optional)</string>
+    <string name="bubble_arm">Arm the bubble</string>
+    <string name="bubble_arm_help">Arming starts a microphone foreground service (the microphone stays closed until you tap the bubble). Turn it off to stop the service.</string>
+    <string name="bubble_accessibility">Enable accessibility service</string>
+    <string name="bubble_consent_title">Floating bubble?</string>
+    <string name="bubble_consent">The bubble needs an accessibility service: it finds the focused text field and types there only after you tap the bubble. It never reads, stores or sends screen content, and never presses buttons or submits forms. Password fields are excluded. The keyboard keeps working if you turn this off.</string>
+    <string name="bubble_agree">Enable the bubble</string>
+    <string name="bubble_declined">Bubble not enabled. The keyboard still works.</string>
 </resources>

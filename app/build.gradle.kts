@@ -20,6 +20,19 @@ android {
             applicationIdSuffix = ".debug"
         }
     }
+
+    // :bubble is opt-in: the noBubble variant merges no accessibility or
+    // microphone foreground service (IMPLEMENTATION 4.2).
+    flavorDimensions += "bubble"
+    productFlavors {
+        create("withBubble") {
+            dimension = "bubble"
+        }
+        create("noBubble") {
+            dimension = "bubble"
+            applicationIdSuffix = ".nobubble"
+        }
+    }
 }
 
 dependencies {
@@ -29,7 +42,6 @@ dependencies {
     implementation(project(":llm"))
     implementation(project(":data"))
     implementation(project(":ime"))
-    implementation(project(":bubble"))
+    add("withBubbleImplementation", project(":bubble"))
     implementation(libs.kotlinxCoroutinesAndroid)
 }
-

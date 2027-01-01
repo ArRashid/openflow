@@ -34,6 +34,7 @@ class SettingsActivity : ScreenActivity() {
         button(R.string.snippets) { startActivity(EntriesActivity.snippets(this)) }
 
         heading(getString(R.string.settings_more))
+        bubbleSection()
         open(R.string.history, HistoryActivity::class.java)
         open(R.string.polish, PolishActivity::class.java)
         open(R.string.licences, LicencesActivity::class.java)

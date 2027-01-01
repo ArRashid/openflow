@@ -53,7 +53,7 @@ abstract class ScreenActivity : Activity() {
     }
 
     /** Rebuilds the whole column from current state. */
-    protected fun redraw() {
+    internal fun redraw() {
         column.removeAllViews()
         heading(getString(screenTitle), 26f)
         build()
@@ -61,14 +61,14 @@ abstract class ScreenActivity : Activity() {
 
     protected abstract fun build()
 
-    protected fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    internal fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun <V : View> add(view: V, top: Int = 8): V {
         column.addView(view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
         return view
     }
 
-    protected fun heading(text: CharSequence, size: Float = 18f): TextView = add(
+    internal fun heading(text: CharSequence, size: Float = 18f): TextView = add(
         TextView(this).apply {
             this.text = text
             textSize = size
@@ -77,14 +77,14 @@ abstract class ScreenActivity : Activity() {
         top = 16,
     )
 
-    protected fun text(text: CharSequence): TextView = add(
+    internal fun text(text: CharSequence): TextView = add(
         TextView(this).apply {
             this.text = text
             textSize = 15f
         },
     )
 
-    protected fun button(label: CharSequence, enabled: Boolean = true, onClick: () -> Unit): Button = add(
+    internal fun button(label: CharSequence, enabled: Boolean = true, onClick: () -> Unit): Button = add(
         Button(this).apply {
             text = label
             isAllCaps = false
@@ -93,10 +93,10 @@ abstract class ScreenActivity : Activity() {
         },
     )
 
-    protected fun button(label: Int, enabled: Boolean = true, onClick: () -> Unit) =
+    internal fun button(label: Int, enabled: Boolean = true, onClick: () -> Unit) =
         button(getString(label), enabled, onClick)
 
-    protected fun toggle(label: Int, checked: Boolean, onChange: (Boolean) -> Unit): Switch = add(
+    internal fun toggle(label: Int, checked: Boolean, onChange: (Boolean) -> Unit): Switch = add(
         Switch(this).apply {
             setText(label)
             textSize = 16f
@@ -106,7 +106,7 @@ abstract class ScreenActivity : Activity() {
         },
     )
 
-    protected fun field(hint: Int, value: String = "", type: Int = EditorInfo.TYPE_CLASS_TEXT): EditText = add(
+    internal fun field(hint: Int, value: String = "", type: Int = EditorInfo.TYPE_CLASS_TEXT): EditText = add(
         EditText(this).apply {
             setHint(hint)
             inputType = type

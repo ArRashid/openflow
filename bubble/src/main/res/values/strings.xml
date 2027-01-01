@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubble_name">OpenFlow bubble</string>
+    <string name="bubble_description">A floating microphone button that dictates into the focused text field, only after you tap it.</string>
+    <string name="bubble_mic">🎤 Speak</string>
+    <string name="bubble_stop">⏹ Stop</string>
+    <string name="bubble_load_failed">Could not load the language: %1$s</string>
+    <string name="bubble_failed">Dictation failed: %1$s</string>
+    <string name="bubble_service_title">OpenFlow bubble is armed</string>
+    <string name="bubble_service_text">Tap the bubble to dictate into the focused field.</string>
+</resources>

@@ -66,8 +66,8 @@ The agent updates this table at the end of each step. Allowed states: `todo`, `d
 | 3.1 Consent and keys | doing | Consent per exact address, Keystore-encrypted key, https only. Emulator: consent dialog shown; typed test key not found as plain text in app files. |
 | 3.2 Provider | doing | OpenAI-compatible client with typed errors, unit tested against a local server. A change of address removes the stored key. |
 | 3.3 Fallback and evaluation | needs human | 4 s limit and output checks, unit tested. Emulator: unreachable provider still inserted the offline text once. **Open:** 40-case evaluation with a real provider and key. |
-| 4.1 Bubble spike | todo | |
-| 4.2 Bubble | todo | |
+| 4.1 Bubble spike | needs human | Agent layers only: `docs/reports/bubble-spike.md` records the four phone questions and method. **Not run:** no phone attached (`adb devices` empty); mic access after 1 hour closed, Android 13+ and 9–12 insertion, 8 h battery. |
+| 4.2 Bubble | doing | `:bubble` built (accessibility service, InputMethod/`ACTION_SET_TEXT` sink, draggable overlay, armed microphone foreground service), consent + arming in Settings, `withBubble`/`noBubble` variants. **Not run on a phone:** insertion in WhatsApp/Gmail/Chrome, restart stays disarmed, service-off mid-dictation. |
 | 5.1 Packs and detection | todo | |
 | 5.2 Release | todo | |
 
