@@ -27,6 +27,12 @@ interface BubbleHost {
 
     fun textPipeline(language: String): TextPipeline
 
+    /** True only when automatic detection is on, the tinylid model is installed and >1 language is installed. */
+    fun detectionEnabled(): Boolean = false
+
+    /** Detected language over 16 kHz mono PCM; default: the selected language. */
+    fun detectLanguage(pcm: FloatArray): String = selectedLanguage
+
     /** Null unless the user set up and consented to AI polish. */
     fun polisher(): Polisher?
 

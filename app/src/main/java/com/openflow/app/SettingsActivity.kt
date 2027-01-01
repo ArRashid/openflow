@@ -28,6 +28,7 @@ class SettingsActivity : ScreenActivity() {
                 },
             )
             open(R.string.packs, PacksActivity::class.java)
+            toggle(R.string.settings_detect_language, settings.detectLanguage) { settings.detectLanguage = it }
         }
 
         heading(getString(R.string.settings_cleanup))

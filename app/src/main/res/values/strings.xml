@@ -70,6 +70,7 @@
     <string name="error_engine_busy">another dictation is still running</string>
 
     <string name="settings_language">Dictation language</string>
+    <string name="settings_detect_language">Detect language automatically</string>
     <string name="settings_dictation">Dictation</string>
     <string name="settings_summary">Languages, cleanup, history and more</string>
     <string name="settings_cleanup">Cleanup (works offline)</string>

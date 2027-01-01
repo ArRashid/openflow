@@ -96,7 +96,10 @@ class OpenFlowApp : Application(), ImeHost, BubbleHost {
      * Returns the user's default language when detection is unavailable, the
      * audio is silent, or confidence is low — never throws into dictation flow.
      */
-    fun detectLanguage(pcm: FloatArray): String {
+    override fun detectionEnabled(): Boolean =
+        settings.detectLanguage && packs.lidReady && packs.languages().size > 1
+
+    override fun detectLanguage(pcm: FloatArray): String {
         val candidates = packs.languages()
         if (!settings.detectLanguage || !packs.lidReady || candidates.isEmpty()) return settings.language
         return runCatching {

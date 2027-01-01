@@ -159,8 +159,18 @@ class OpenFlowImeService : InputMethodService() {
         render()
 
         worker.execute {
-            val engine = host.acquireEngine(language)
-            val pipeline = if (engine.isSuccess) host.textPipeline(language) else null
+            // Detection needs speech before the engine is chosen: buffer ~1 s of
+            // opening audio, detect, then load the detected language and replay
+            // the buffered frames into the session.
+            var initialFrames: List<FloatArray> = emptyList()
+            var chosen = language
+            if (host.detectionEnabled()) {
+                val (detected, frames) = detectFromOpeningFrames(language)
+                chosen = detected
+                initialFrames = frames
+            }
+            val engine = host.acquireEngine(chosen)
+            val pipeline = if (engine.isSuccess) host.textPipeline(chosen) else null
             val polisher = if (engine.isSuccess && !noLearning) host.polisher() else null
             main.post {
                 val wanted = loading && target == fieldId
@@ -169,7 +179,7 @@ class OpenFlowImeService : InputMethodService() {
                     onSuccess = {
                         engineHeld = true
                         if (wanted) {
-                            begin(Session(it, pipeline!!, polisher, language, target, noLearning))
+                            begin(Session(it, pipeline!!, polisher, chosen, target, noLearning), initialFrames)
                         } else {
                             releaseEngine()
                         }
@@ -181,6 +191,34 @@ class OpenFlowImeService : InputMethodService() {
         }
     }
 
+    /**
+     * Collects up to [DETECT_SAMPLES] samples (1 s at 16 kHz) from a throwaway
+     * source, then detects. Returns the fallback language and no frames when the
+     * source cannot open, so dictation still starts normally.
+     */
+    private fun detectFromOpeningFrames(fallback: String): Pair<String, List<FloatArray>> {
+        val frames = mutableListOf<FloatArray>()
+        val lock = Any()
+        var samples = 0
+        var failed = false
+        val source = host.audioSource(
+            deliver = { frame -> synchronized(lock) { frames.add(frame); samples += frame.size } },
+            onError = { synchronized(lock) { failed = true } },
+        )
+        if (source.start().isFailure) return fallback to emptyList()
+        val deadline = System.currentTimeMillis() + DETECT_WINDOW_MS
+        while (System.currentTimeMillis() < deadline) {
+            if (synchronized(lock) { failed || samples >= DETECT_SAMPLES }) break
+            try { Thread.sleep(50) } catch (e: InterruptedException) { break }
+        }
+        source.close()
+        if (synchronized(lock) { samples == 0 }) return fallback to emptyList()
+        val pcm = FloatArray(synchronized(lock) { samples })
+        var pos = 0
+        for (frame in frames) { frame.copyInto(pcm, pos); pos += frame.size }
+        return host.detectLanguage(pcm) to frames
+    }
+
     private class Session(
         val engine: com.openflow.dictation.SpeechEngine,
         val pipeline: TextPipeline,
@@ -190,7 +228,7 @@ class OpenFlowImeService : InputMethodService() {
         val noLearning: Boolean,
     )
 
-    private fun begin(session: Session) {
+    private fun begin(session: Session, initialFrames: List<FloatArray> = emptyList()) {
         lateinit var active: DictationController
         var raw = ""
         val source = host.audioSource(
@@ -225,6 +263,8 @@ class OpenFlowImeService : InputMethodService() {
         )
         controller = active
         active.start(session.target, session.language)
+        // Opening frames buffered for detection are fed into the session, in order.
+        for (frame in initialFrames) active.onFrame(frame)
     }
 
     private fun stateChanged(source: DictationController, next: DictationState) {
@@ -376,6 +416,12 @@ class OpenFlowImeService : InputMethodService() {
             state = DictationState.Idle
             render()
         }
+    }
+
+    private companion object {
+        /** 1 s at 16 kHz mono — enough for tinylid, short enough not to delay dictation. */
+        const val DETECT_SAMPLES = 16_000
+        const val DETECT_WINDOW_MS = 1_200L
     }
 
     private fun currentLanguage(): String? {
