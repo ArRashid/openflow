@@ -26,7 +26,7 @@ Two thin input surfaces (keyboard and bubble) share one dictation engine: **capt
 | Second surface | Floating bubble (Accessibility service), opt-in |
 | Cleanup | Offline rules always; LLM opt-in |
 | App stack | Kotlin, Compose, coroutines, Room, DataStore |
-| Launch languages | English, Hindi |
+| Launch languages | English, Hindi, Bengali |
 
 ## 🗺️ Diagram
 
@@ -236,6 +236,7 @@ Packs live in app-private `noBackupFilesDir`. Users can also import a pack from 
 |---|---|---|
 | `en-ru-uk.tzf.gz` | English recogniser | 31.9 MiB |
 | `hi-mr-ur.tzf.gz` | Hindi recogniser | 30.4 MiB |
+| `bn.tzf.gz` | Bengali recogniser | 34.2 MiB |
 | `silero_vad.onnx.gz` | Speech detection, required | 1.8 MiB |
 | `tinypar.tpar.gz` | Paragraph breaks, optional | 0.7 MiB |
 | `tinylid.bin.gz` | Language detection, Phase 5 | 3.7 MiB |

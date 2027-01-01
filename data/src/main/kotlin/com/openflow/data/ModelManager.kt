@@ -334,43 +334,143 @@ class ModelManager(
                     out.write(buffer, 0, read)
                 }
             }
-            val hash = sha256Hex(digest.digest())
-            val files = catalog.packs.flatMap { listOf(it.asrFile, it.vadFile) }
-            val known = files.firstOrNull { it.sha256.equals(hash, ignoreCase = true) }
-
-            val name = known?.url?.substringAfterLast('/') ?: displayName.substringAfterLast('/')
-            val finalName = name.removeSuffix(".gz")
-            if (known == null) {
-                if (!finalName.endsWith(".tzf") || !SAFE_NAME.matches(finalName)) {
-                    return@withContext ImportResult.Rejected("not a model file (.tzf or .tzf.gz)")
-                }
-                // Never let an unverified file replace a verified model.
-                val catalogNames = files.map { it.url.substringAfterLast('/').removeSuffix(".gz") }
-                if (finalName in catalogNames) {
-                    return@withContext ImportResult.Rejected("does not match the published $finalName")
-                }
-                if (!allowUnknown) return@withContext ImportResult.Unknown
-            }
-
-            val source = if (name.endsWith(".gz")) {
-                try {
-                    gunzipTo(staged, unpacked)
-                } catch (e: DownloadFailure) {
-                    return@withContext ImportResult.Rejected("cannot decompress the file")
-                }
-                unpacked
-            } else {
-                staged
-            }
-            val target = File(dir, finalName)
-            Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            ImportResult.Installed(target)
+            installStaged(sha256Hex(digest.digest()), displayName, staged, unpacked, dir, catalog, allowUnknown)
         } catch (e: java.io.IOException) {
             ImportResult.Rejected("could not copy the file: ${e.message}")
         } finally {
             staged.delete()
             unpacked.delete()
         }
+    }
+
+    /**
+     * Installs a staged file whose SHA-256 is [hash]. A hash in the catalog installs under the
+     * published name; anything else needs `allowUnknown` (P9) and may never replace a verified
+     * model. Shared by file import and direct URL download.
+     */
+    private fun installStaged(
+        hash: String,
+        displayName: String,
+        staged: File,
+        unpacked: File,
+        dir: File,
+        catalog: Catalog,
+        allowUnknown: Boolean,
+    ): ImportResult {
+        val files = catalog.packs.flatMap { listOf(it.asrFile, it.vadFile) }
+        val known = files.firstOrNull { it.sha256.equals(hash, ignoreCase = true) }
+
+        val name = known?.url?.substringAfterLast('/') ?: displayName.substringAfterLast('/')
+        val finalName = name.removeSuffix(".gz")
+        if (known == null) {
+            if (!finalName.endsWith(".tzf") || !SAFE_NAME.matches(finalName)) {
+                return ImportResult.Rejected("not a model file (.tzf or .tzf.gz)")
+            }
+            // Never let an unverified file replace a verified model.
+            val catalogNames = files.map { it.url.substringAfterLast('/').removeSuffix(".gz") }
+            if (finalName in catalogNames) {
+                return ImportResult.Rejected("does not match the published $finalName")
+            }
+            if (!allowUnknown) return ImportResult.Unknown
+        }
+
+        val source = if (name.endsWith(".gz")) {
+            try {
+                gunzipTo(staged, unpacked)
+            } catch (e: DownloadFailure) {
+                return ImportResult.Rejected("cannot decompress the file")
+            }
+            unpacked
+        } else {
+            staged
+        }
+        val target = File(dir, finalName)
+        Files.move(source.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        return ImportResult.Installed(target)
+    }
+
+    /**
+     * Downloads any voice file directly from [url] (for example a Hugging Face resolve link),
+     * streaming it to a temp file while hashing it. A hash in the catalog installs under the
+     * published name; anything else follows the P9 warning flow via [allowUnknown]. Size and
+     * hash are only enforced when the catalog knows the file — a URL the catalog does not know
+     * cannot be checked against anything.
+     */
+    suspend fun downloadUrl(
+        url: String,
+        dir: File,
+        catalog: Catalog,
+        allowUnknown: Boolean = false,
+        onProgress: (label: String, doneBytes: Long, totalBytes: Long) -> Unit = { _, _, _ -> },
+    ): ImportResult = withContext(Dispatchers.IO) {
+        if (!dir.exists() && !dir.mkdirs()) return@withContext ImportResult.Rejected("cannot create $dir")
+        val name = url.substringAfterLast('/')
+        if (!name.endsWith(".tzf") && !name.endsWith(".tzf.gz")) {
+            return@withContext ImportResult.Rejected("not a model file (.tzf or .tzf.gz)")
+        }
+        val staged = File(dir, "url.download")
+        val unpacked = File(dir, "url.unpacked")
+        try {
+            val hash = streamUrlToTemp(url, staged, onProgress)
+            installStaged(hash, name, staged, unpacked, dir, catalog, allowUnknown)
+        } catch (failure: DownloadFailure) {
+            ImportResult.Rejected(failure.message ?: "download failed")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            ImportResult.Rejected(error.message ?: "download failed")
+        } finally {
+            staged.delete()
+            unpacked.delete()
+        }
+    }
+
+    /** Streams [url] to [target], returning its SHA-256 hex. No size/hash expectation. */
+    private suspend fun streamUrlToTemp(
+        url: String,
+        target: File,
+        onProgress: (String, Long, Long) -> Unit,
+    ): String {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 30_000
+        var hash: String? = null
+        try {
+            val status = connection.responseCode
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw DownloadFailure(DownloadResult.ErrorType.NETWORK_ERROR, "HTTP $status for $url")
+            }
+            val total = connection.contentLengthLong
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(8192)
+            var downloaded = 0L
+            target.outputStream().use { out ->
+                connection.inputStream.use { input ->
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        if (downloaded + read > MAX_IMPORT_BYTES) {
+                            throw DownloadFailure(DownloadResult.ErrorType.STORAGE_FULL, "file is too large")
+                        }
+                        digest.update(buffer, 0, read)
+                        out.write(buffer, 0, read)
+                        downloaded += read
+                        onProgress(url.substringAfterLast('/'), downloaded, total)
+                    }
+                }
+            }
+            hash = sha256Hex(digest.digest())
+        } catch (failure: DownloadFailure) {
+            throw failure
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            throw DownloadFailure(DownloadResult.ErrorType.NETWORK_ERROR, "network error: ${error.message}")
+        } finally {
+            connection.disconnect()
+        }
+        return hash ?: throw DownloadFailure(DownloadResult.ErrorType.NETWORK_ERROR, "network error: no hash computed")
     }
 
     suspend fun tryDeletePack(packId: String): Result<Unit> = withContext(Dispatchers.IO) {

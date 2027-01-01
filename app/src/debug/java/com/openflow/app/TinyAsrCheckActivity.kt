@@ -32,6 +32,23 @@ class TinyAsrCheckActivity : Activity() {
         try {
             log("step=start modelsDir=$modelsDir")
 
+            if (intent?.getStringExtra("bn_check") == "1") {
+                val dir = java.io.File(noBackupFilesDir, "models").path
+                val bnEngine = TinyAsrEngine()
+                val bnLoad = bnEngine.load("$dir/bn.tzf", "$dir/silero_vad.onnx", 4)
+                if (bnLoad.isSuccess) {
+                    log("step=bn load result=ok langCount=${bnEngine.languageCount()} langs=${bnEngine.languages().joinToString(",")}")
+                    val bnSession = bnEngine.createSession("bn")
+                    log("step=bn session result=" + if (bnSession.isSuccess) "ok lang=${bnSession.getOrThrow().language}" else "FAILED reason=${describe(bnSession.exceptionOrNull())}")
+                    bnSession.getOrNull()?.close()
+                } else {
+                    logWarn("step=bn load result=FAILED reason=${describe(bnLoad.exceptionOrNull())} ${bnLoad.exceptionOrNull()?.message}")
+                }
+                bnEngine.close()
+                log("step=done")
+                return
+            }
+
             // N4 — version 10 is enforced at engine construction (throws otherwise)
             val engine = TinyAsrEngine()
             log("step=version version=${engine.versionInt}")

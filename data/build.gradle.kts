@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.kotlinxCoroutinesCore)
     
     testImplementation(libs.junitJupiter)
+    testImplementation(libs.orgJson) // android.jar only has stubs of org.json in unit tests
     testImplementation(libs.kotlinxCoroutinesCore)
     testRuntimeOnly(libs.junitPlatformLauncher)
     testImplementation(libs.kotlinTest)

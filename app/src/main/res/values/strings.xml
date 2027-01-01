@@ -39,6 +39,12 @@
     <string name="packs_progress">%1$s: %2$.1f of %3$.1f MB</string>
     <string name="packs_failed">Failed: %1$s</string>
     <string name="packs_delete_confirm">Delete this language pack?</string>
+    <string name="packs_delete_confirm_named">Delete “%1$s” and the languages in it?</string>
+    <string name="packs_url_title">Download a voice file from the internet</string>
+    <string name="packs_url_help">Paste any .tzf or .tzf.gz address (for example a Hugging Face resolve link). Known files are checked; others ask first.</string>
+    <string name="packs_url_hint">https://…/bn.tzf.gz</string>
+    <string name="packs_download_url">Download from this address</string>
+    <string name="packs_url_invalid">Enter an http:// or https:// address to a .tzf or .tzf.gz file.</string>
     <string name="packs_import_title">Import from a file</string>
     <string name="packs_import_help">Use a model file you already have (.tzf or .tzf.gz, and silero_vad.onnx.gz) to set up without going online.</string>
     <string name="packs_import">Choose file</string>

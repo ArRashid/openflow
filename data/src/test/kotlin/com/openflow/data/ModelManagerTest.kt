@@ -186,6 +186,94 @@ class ModelManagerTest {
         }
     }
 
+    @Test
+    fun `catalog parses Bengali as its own single-language pack`() {
+        val catalogJson = """
+{
+  "revision": "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+  "packs": [
+    {
+      "id": "bn",
+      "languages": ["bn"],
+      "asr": {"url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/bn.tzf.gz", "sizeBytes": 35834382, "sha256": "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791"},
+      "vad": {"url": "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/silero_vad.onnx.gz", "sizeBytes": 1936861, "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13"}
+    }
+  ]
+}
+""".trimIndent()
+
+        val catalog = runBlocking { ModelManager().parseCatalog(catalogJson).getOrThrow() }
+        val bn = catalog.packs.single()
+        assertEquals("bn", bn.id)
+        assertEquals(listOf("bn"), bn.languages)
+        assertEquals(35834382L, bn.asrFile.sizeBytes)
+        assertEquals("acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791", bn.asrFile.sha256)
+    }
+
+    @Test
+    fun `downloadUrl installs a known hash under the published name`() {
+        val payload = "fake-bn-tzf".toByteArray()
+        val gz = gzip(payload)
+        val server = MockHttpServer()
+        try {
+            server.route("/models/bn.tzf.gz", MockHttpServer.Response(200, gz))
+            server.start()
+            val catalogJson = """
+{
+  "revision": "test",
+  "packs": [
+    {
+      "id": "bn",
+      "languages": ["bn"],
+      "asr": {"url": "https://example.test/models/bn.tzf.gz", "sizeBytes": ${gz.size}, "sha256": "${sha256Hex(gz)}"},
+      "vad": {"url": "https://example.test/models/silero_vad.onnx.gz", "sizeBytes": 1, "sha256": "unused"}
+    }
+  ]
+}
+""".trimIndent()
+            val manager = ModelManager()
+            val catalog = runBlocking { manager.parseCatalog(catalogJson).getOrThrow() }
+            val targetDir = newTargetDir()
+            val result = runBlocking {
+                manager.downloadUrl(server.url + "/models/bn.tzf.gz", targetDir, catalog)
+            }
+            assertTrue(result is ModelManager.ImportResult.Installed) { "known hash installs: $result" }
+            assertEquals("fake-bn-tzf", File(targetDir, "bn.tzf").readText()) { "gunzipped under published name" }
+            assertNoPartialFiles(targetDir)
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
+    fun `downloadUrl needs explicit acceptance for an unknown hash`() {
+        val gz = gzip("unknown-tzf".toByteArray())
+        val server = MockHttpServer()
+        try {
+            server.route("/models/stranger.tzf.gz", MockHttpServer.Response(200, gz))
+            server.start()
+            val catalogJson = """{"revision": "test", "packs": []}"""
+            val manager = ModelManager()
+            val catalog = runBlocking { manager.parseCatalog(catalogJson).getOrThrow() }
+            val targetDir = newTargetDir()
+
+            val rejected = runBlocking {
+                manager.downloadUrl(server.url + "/models/stranger.tzf.gz", targetDir, catalog)
+            }
+            assertTrue(rejected is ModelManager.ImportResult.Unknown) { "unknown hash asks first: $rejected" }
+            assertTrue(File(targetDir, "stranger.tzf").isFile.not()) { "nothing installed before acceptance" }
+
+            val accepted = runBlocking {
+                manager.downloadUrl(server.url + "/models/stranger.tzf.gz", targetDir, catalog, allowUnknown = true)
+            }
+            assertTrue(accepted is ModelManager.ImportResult.Installed) { "accepted installs: $accepted" }
+            assertEquals("unknown-tzf", File(targetDir, "stranger.tzf").readText())
+            assertNoPartialFiles(targetDir)
+        } finally {
+            server.close()
+        }
+    }
+
     private fun gzip(data: ByteArray): ByteArray {
         val out = ByteArrayOutputStream()
         GZIPOutputStream(out).use { it.write(data) }

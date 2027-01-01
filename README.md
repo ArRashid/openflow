@@ -22,7 +22,7 @@ flowchart LR
 | Voice keyboard | Switch to it, speak, return to your usual keyboard | 1 |
 | Live preview | Words appear in the keyboard panel as you talk | 1 |
 | Punctuation and capitals | Produced by TinyASR itself | 1 |
-| English and Hindi | Tuned and tested; switch with one key | 1 |
+| English, Hindi and Bengali | Tuned and tested; switch with one key | 1 |
 | Filler removal | Offline rules drop "um" and "uh" | 2 |
 | Personal dictionary | Your names and jargon, spelled your way | 2 |
 | Snippets | Say "my address", get the full text | 2 |
@@ -48,6 +48,7 @@ The network is used for two things: downloading language packs, and the AI provi
 |---|---|---|---|---|
 | `en-ru-uk` | English, Russian, Ukrainian | 31.9 MiB | English 7.8% | Launch focus |
 | `hi-mr-ur` | Hindi, Marathi, Urdu | 30.4 MiB | Hindi 10.4% | Launch focus |
+| `bn` | Bengali | 34.2 MiB | Bengali 14.4% | Launch focus |
 | Other packs | TinyASR lists 75 languages in total | 28.7–37.9 MiB | [Benchmark](https://dkaraush.github.io/tinyasr/benchmark.html) | Untuned |
 
 WER is word error rate (lower is better), as published by TinyASR. We have not measured it ourselves.

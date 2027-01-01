@@ -4,5 +4,6 @@
         <activity android:name=".TinyAsrCheckActivity" android:exported="true" />
         <activity android:name=".ClipCheckActivity" android:exported="true" />
         <activity android:name=".DictationCheckActivity" android:exported="true" />
+        <activity android:name=".FieldLabActivity" android:exported="true" />
     </application>
 </manifest>

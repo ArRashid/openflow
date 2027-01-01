@@ -65,6 +65,25 @@ class PackRepository(private val context: Context) {
     fun packFor(language: String): String? =
         if (!vadReady) null else installed().firstOrNull { language in languagesOf(it) }
 
+    /** Catalog packs in catalog order, each containing [language] — for per-language download. */
+    fun packForLanguage(language: String): ModelManager.Pack? =
+        catalog.packs.firstOrNull { language in it.languages }
+
+    /** Every language in the catalog, in catalog order, deduplicated. */
+    fun catalogLanguages(): List<String> =
+        catalog.packs.flatMap { it.languages }.distinct()
+
+    /**
+     * Downloads any voice file directly from [url]. Known hashes install under the published
+     * name; anything else returns [ModelManager.ImportResult.Unknown] unless [allowUnknown].
+     */
+    suspend fun downloadUrl(url: String, allowUnknown: Boolean): ModelManager.ImportResult =
+        withContext(Dispatchers.IO) {
+            val result = models.downloadUrl(url, dir, catalog, allowUnknown)
+            if (result is ModelManager.ImportResult.Installed) register(result.file)
+            result
+        }
+
     /** Blocking. */
     fun load(packId: String): TinyAsrEngine {
         val engine = TinyAsrEngine()
