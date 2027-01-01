@@ -21,7 +21,7 @@ android {
 
 // Both release libtinyasr.a artifacts for the ABIs we ship, built from the vendored
 // third_party/tinyasr tree with cargo-ndk. externalNativeBuild* tasks depend on
-// these, so the .a always exists before the .so links.
+// these, so the .a always exists before CMake configures or links.
 val vendoredTinyAsrDir = file("${rootDir}/third_party/tinyasr")
 val cmakeTripel = mapOf(
     "arm64-v8a" to "aarch64-linux-android",
@@ -48,7 +48,8 @@ for ((abi, triple) in cmakeTripel) {
 }
 
 tasks.configureEach {
-    if (name.startsWith("externalNativeBuild")) {
+    // CMake configure already checks that the .a exists, and runs before the build tasks.
+    if (name.startsWith("externalNativeBuild") || name.startsWith("configureCMake")) {
         dependsOn(cargoTasks.values)
     }
 }
